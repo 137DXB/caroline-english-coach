@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Caroline's English Mini Coach 🎵🎨</title>
+  <style>
+    :root {
+      --pink-bg: #fff5f8;
+      --pink-card: #ffffff;
+      --pink-soft: #fce4ec;
+      --pink-mid: #f48fb1;
+      --pink-deep: #c2185b;
+      --pink-dark: #880e4f;
+      --gold: #ffb300;
+      --gold-soft: #fff8e1;
+      --mint: #2e7d32;
+      --mint-soft: #e8f5e9;
+      --amber: #e65100;
+      --amber-soft: #fff3e0;
+      --purple-soft: #f3e5f5;
+      --purple-deep: #6a1b9a;
+      --ink: #222222;
+      --muted: #5f6368;
+      --radius: 20px;
+      --shadow: 0 10px 28px rgba(194, 24, 91, 0.10);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(160deg, #fff5f8 0%, #fff9f2 55%, #f8f2ff 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 14px 40px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 720px;
+    }
+
+    /* Top Control Bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px solid #f8bbd0;
+      border-radius: 18px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 14px rgba(194, 24, 91, 0.06);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      color: var(--pink-dark);
+      font-size: 16px;
+    }
+
+    .brand-badge {
+      background: var(--pink-soft);
+      border: 1.5px solid var(--pink-mid);
+      color: var(--pink-deep);
+      border-radius: 12px;
+      padding: 4px 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      border: 1.5px solid #f48fb1;
+      background: #fff;
+      color: var(--pink-dark);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .pill-btn.active {
+      background: var(--pink-soft);
+      border-color: var(--pink-deep);
+    }
+
+    .pill-btn:active { transform: scale(0.96); }
+
+    /* Main Card */
+    .card {
+      background: var(--pink-card);
+      border-radius: var(--radius);
+      padding: 24px 22px;
+      box-shadow: var(--shadow);
+      border: 2px solid #fce4ec;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-ribbon {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 7px;
+      background: linear-gradient(90deg, #ec407a, #ffb300, #ab47bc);
+    }
+
+    .hero-title {
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--pink-dark);
+      margin: 8px 0 8px;
+      line-height: 1.25;
+    }
+
+    .hero-sub {
+      color: var(--muted);
+      font-size: 15.5px;
+      line-height: 1.6;
+      margin: 0 0 18px;
+    }
+
+    .mission-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .mission-tile {
+      background: #fff9fb;
+      border: 2px solid #f8bbd0;
+      border-radius: 16px;
+      padding: 14px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      text-align: left;
+    }
+
+    .mission-tile:hover {
+      transform: translateY(-2px);
+      border-color: var(--pink-deep);
+      box-shadow: 0 6px 16px rgba(194, 24, 91, 0.1);
+    }
+
+    .mission-tile.done {
+      background: var(--mint-soft);
+      border-color: #81c784;
+    }
+
+    .tile-icon { font-size: 26px; margin-bottom: 6px; }
+    .tile-name { font-weight: 800; font-size: 15px; color: var(--ink); margin-bottom: 4px; }
+    .tile-desc { font-size: 13px; color: var(--muted); line-height: 1.45; }
+    .tile-status {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--pink-soft);
+      color: var(--pink-deep);
+    }
+    .mission-tile.done .tile-status {
+      background: #c8e6c9;
+      color: var(--mint);
+    }
+
+    .primary-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #d81b60 0%, #c2185b 100%);
+      color: #fff;
+      border: none;
+      border-radius: 16px;
+      padding: 16px 20px;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(194, 24, 91, 0.25);
+      transition: transform 0.12s ease, filter 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .primary-btn:hover { filter: brightness(1.05); }
+    .primary-btn:active { transform: scale(0.98); }
+
+    .secondary-btn {
+      background: #fff;
+      color: var(--pink-deep);
+      border: 2px solid #f48fb1;
+      border-radius: 14px;
+      padding: 11px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* Progress Bar */
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 12px;
+      background: #fce4ec;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ec407a, #ffb300);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .progress-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--pink-deep);
+      white-space: nowrap;
+    }
+
+    /* Rule Banner */
+    .coach-box {
+      background: #fff8fb;
+      border-left: 5px solid var(--pink-deep);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .coach-text-en {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    .coach-text-zh {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-top: 5px;
+      line-height: 1.5;
+    }
+
+    .speak-btn {
+      flex-shrink: 0;
+      background: var(--pink-soft);
+      border: 1.5px solid var(--pink-mid);
+      color: var(--pink-deep);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .speak-btn:active { transform: scale(0.95); }
+
+    /* Prompt Stage */
+    .prompt-stage {
+      background: #faf7ff;
+      border: 2px dashed #ce93d8;
+      border-radius: 18px;
+      padding: 18px 16px;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+
+    .pair-display {
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--purple-deep);
+      letter-spacing: 0.4px;
+      margin-bottom: 10px;
+    }
+
+    .sentence-display {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.65;
+    }
+
+    .blank-slot {
+      display: inline-block;
+      min-width: 110px;
+      padding: 2px 12px;
+      margin: 0 4px;
+      border-bottom: 3px solid var(--pink-deep);
+      background: #fff;
+      border-radius: 8px 8px 0 0;
+      color: var(--pink-deep);
+      font-weight: 900;
+    }
+
+    .blank-slot.filled {
+      background: var(--mint-soft);
+      border-bottom-color: var(--mint);
+      color: var(--mint);
+    }
+
+    .bridge-banner {
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: var(--gold-soft);
+      border: 1.5px solid #ffd54f;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 800;
+      color: #6d4c00;
+    }
+
+    .step-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--purple-soft);
+      color: var(--purple-deep);
+      margin-bottom: 10px;
+    }
+
+    /* Options Grid */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .option-btn {
+      background: #fff;
+      border: 2.5px solid #e0e0e0;
+      border-radius: 16px;
+      padding: 15px 16px;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 58px;
+      text-align: left;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--pink-deep);
+      background: #fff9fb;
+      transform: translateY(-1px);
+    }
+
+    .option-btn:active:not(:disabled) { transform: scale(0.98); }
+
+    .opt-letter {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: var(--pink-soft);
+      color: var(--pink-deep);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .option-btn.correct {
+      background: var(--mint-soft);
+      border-color: var(--mint);
+      color: var(--mint);
+    }
+    .option-btn.correct .opt-letter {
+      background: var(--mint);
+      color: #fff;
+    }
+
+    .option-btn.try-again {
+      background: var(--amber-soft);
+      border-color: #ffb74d;
+      color: #bf360c;
+    }
+    .option-btn.try-again .opt-letter {
+      background: #ff9800;
+      color: #fff;
+    }
+
+    /* Feedback Box */
+    .feedback-box {
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-top: 8px;
+      margin-bottom: 14px;
+      display: none;
+      animation: popIn 0.2s ease;
+    }
+
+    .feedback-box.show { display: block; }
+    .feedback-box.good {
+      background: var(--mint-soft);
+      border: 2px solid #81c784;
+      color: #1b5e20;
+    }
+    .feedback-box.hint {
+      background: var(--amber-soft);
+      border: 2px solid #ffcc80;
+      color: #8d3800;
+    }
+
+    .fb-title { font-weight: 900; font-size: 16px; margin-bottom: 4px; }
+    .fb-en { font-size: 15px; line-height: 1.5; font-weight: 600; }
+    .fb-zh { font-size: 13.5px; line-height: 1.5; margin-top: 4px; opacity: 0.92; }
+
+    .footer-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    /* Trophy Screen */
+    .trophy-box {
+      text-align: center;
+      padding: 12px 6px;
+    }
+
+    .trophy-emoji { font-size: 62px; margin-bottom: 6px; }
+    .score-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin: 18px 0;
+    }
+    .score-chip {
+      background: #fff9fb;
+      border: 2px solid #f8bbd0;
+      border-radius: 16px;
+      padding: 12px 16px;
+      min-width: 140px;
+    }
+    .chip-val { font-size: 24px; font-weight: 900; color: var(--pink-deep); }
+    .chip-lbl { font-size: 12.5px; color: var(--muted); font-weight: 700; margin-top: 3px; }
+
+    .takeaway-list {
+      text-align: left;
+      background: var(--mint-soft);
+      border: 2px solid #a5d6a7;
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin: 18px 0;
+      font-size: 14.5px;
+      line-height: 1.7;
+      color: #1b5e20;
+    }
+
+    .hidden { display: none !important; }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .confetti-bar {
+      font-size: 22px;
+      letter-spacing: 6px;
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <div class="topbar">
+      <div class="brand">
+        <span>🎵 Caroline's Mini Coach</span>
+        <span class="brand-badge" id="starCounter">⭐ 0 / 17</span>
+      </div>
+      <div class="controls">
+        <button class="pill-btn active" id="voiceToggle" onclick="toggleVoice()">🔊 Voice: ON</button>
+        <button class="pill-btn active" id="zhToggle" onclick="toggleZh()">💬 中文提示: 开</button>
+        <button class="pill-btn" id="homeBtn" onclick="goHome()">🏠 Menu</button>
+      </div>
+    </div>
+
+    <!-- HOME SCREEN -->
+    <section class="card" id="homeScreen">
+      <div class="card-ribbon"></div>
+      <h1 class="hero-title">Welcome, Caroline! 🎵🎨</h1>
+      <p class="hero-sub">
+        Three quick talking mini-games (~6 minutes total) to power up your <strong>Analogy Bridges</strong>, <strong>Describing Words</strong>, and <strong>Irregular Past Verbs</strong> before Week 2!
+        <br><span class="zh-line" style="font-size:14px;">3 个会发声的小闯关（总共约 6 分钟），轻松打通类比关系桥、形容词口诀和不规则过去式！</span>
+      </p>
+
+      <div class="mission-grid">
+        <button class="mission-tile" id="tile-0" onclick="startMission(0)">
+          <div class="tile-icon">🌉</div>
+          <div class="tile-name">Mission 1: Analogy Bridge</div>
+          <div class="tile-desc">Build the action bridge first &amp; beat the sneaky Topic Trap! (6 rounds)</div>
+          <span class="tile-status" id="status-0">Ready · 6 rounds</span>
+        </button>
+
+        <button class="mission-tile" id="tile-1" onclick="startMission(1)">
+          <div class="tile-icon">✨</div>
+          <div class="tile-name">Mission 2: Describing Words</div>
+          <div class="tile-desc">Master <em>grew / became / fell / felt + adjective</em>! (5 rounds)</div>
+          <span class="tile-status" id="status-1">Ready · 5 rounds</span>
+        </button>
+
+        <button class="mission-tile" id="tile-2" onclick="startMission(2)">
+          <div class="tile-icon">⚡</div>
+          <div class="tile-name">Mission 3: Verb Lightning</div>
+          <div class="tile-desc">Master <em>sank, shot, stuck, stood, gave, had written</em> &amp; <em>received</em>! (6 rounds)</div>
+          <span class="tile-status" id="status-2">Ready · 6 rounds</span>
+        </button>
+      </div>
+
+      <button class="primary-btn" onclick="startFullAdventure()">
+        ▶ Start All 3 Missions with Voice! 🎵
+      </button>
+    </section>
+
+    <!-- MISSION SCREEN -->
+    <section class="card hidden" id="missionScreen">
+      <div class="card-ribbon"></div>
+
+      <div class="progress-wrap">
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill" style="width:0%"></div>
+        </div>
+        <div class="progress-label" id="progressLabel">Mission 1 · 1 / 6</div>
+      </div>
+
+      <div class="coach-box">
+        <div>
+          <div class="coach-text-en" id="coachEn"></div>
+          <div class="coach-text-zh zh-line" id="coachZh"></div>
+        </div>
+        <button class="speak-btn" onclick="replayCurrentPrompt()">🔊 Hear Again</button>
+      </div>
+
+      <div class="prompt-stage" id="promptStage"></div>
+
+      <div class="options-grid" id="optionsGrid"></div>
+
+      <div class="feedback-box" id="feedbackBox">
+        <div class="fb-title" id="fbTitle"></div>
+        <div class="fb-en" id="fbEn"></div>
+        <div class="fb-zh zh-line" id="fbZh"></div>
+      </div>
+
+      <div class="footer-actions">
+        <button class="secondary-btn" onclick="goHome()">← Back to Menu</button>
+        <button class="primary-btn hidden" id="nextBtn" style="width:auto; padding:12px 26px; font-size:16px;" onclick="nextQuestion()">
+          Next Round →
+        </button>
+      </div>
+    </section>
+
+    <!-- COMPLETE SCREEN -->
+    <section class="card hidden" id="completeScreen">
+      <div class="card-ribbon"></div>
+      <div class="trophy-box">
+        <div class="confetti-bar">🎵 ⭐ 🎨 ⭐ 🎵</div>
+        <div class="trophy-emoji">🏆</div>
+        <h1 class="hero-title" id="completeTitle">All Missions Complete!</h1>
+        <p class="hero-sub" id="completeSub"></p>
+
+        <div class="score-chips">
+          <div class="score-chip">
+            <div class="chip-val" id="finalStars">⭐ 17 / 17</div>
+            <div class="chip-lbl">Missions Cleared</div>
+          </div>
+          <div class="score-chip">
+            <div class="chip-val" id="firstTryRate">100%</div>
+            <div class="chip-lbl">First-Try Accuracy</div>
+          </div>
+          <div class="score-chip">
+            <div class="chip-val" id="finishClock">--:--</div>
+            <div class="chip-lbl">Completed Time</div>
+          </div>
+        </div>
+
+        <div class="takeaway-list">
+          <strong>🌟 Your 3 Super Rules Unlocked Today:</strong><br>
+          1. <strong>Analogy Bridge:</strong> Always say <em>"Who makes / measures / plays what?"</em> — never pick words just from the same topic!<br>
+          2. <strong>Describing Words:</strong> After <em>grew / became / fell / felt</em>, pick an adjective (<em>quiet, peaceful, silent, creative</em>), not a noun!<br>
+          3. <strong>Irregular Past &amp; Spelling:</strong> <em>sank, shot, stuck, stood, gave</em> (no <em>-ed</em>!), <em>had fallen / written / broken</em>, and <em>re-c-ei-ved</em>!
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center;">
+          <button class="primary-btn" style="max-width:300px;" onclick="goHome()">🏠 Back to Missions</button>
+          <button class="secondary-btn" onclick="resetAndReplay()">🔁 Play Again for 100%</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // ===== AUDIO: Web Audio Piano Chimes + Web Speech API =====
+    let audioCtx = null;
+    let voiceEnabled = true;
+    let zhEnabled = true;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playChime(type) {
+      try {
+        ensureAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const notes = type === 'win'
+          ? [523.25, 659.25, 783.99, 1046.5]   // C5 E5 G5 C6
+          : type === 'ok'
+            ? [523.25, 659.25, 783.99]         // C5 E5 G5
+            : type === 'step'
+              ? [440, 554.37]                  // A4 C#5
+              : [330, 293.66];                 // soft gentle marimba nudge
+
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type === 'hint' ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.09);
+          gain.gain.exponentialRampToValueAtTime(type === 'hint' ? 0.09 : 0.14, now + idx * 0.09 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + (type === 'win' ? 0.42 : 0.25));
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.09);
+          osc.stop(now + idx * 0.09 + 0.45);
+        });
+      } catch (e) {}
+    }
+
+    function pickVoice(langPrefix) {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (langPrefix === 'en') {
+        return (
+          voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en-au')) ||
+          voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en-gb')) ||
+          voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en-us')) ||
+          voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en')) ||
+          null
+        );
+      }
+      return (
+        voices.find(v => v.lang && v.lang.toLowerCase().startsWith('zh-cn')) ||
+        voices.find(v => v.lang && v.lang.toLowerCase().startsWith('zh')) ||
+        null
+      );
+    }
+
+    function speakSequence(enText, zhText) {
+      if (!voiceEnabled || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        if (enText) {
+          const uEn = new SpeechSynthesisUtterance(enText);
+          const vEn = pickVoice('en');
+          if (vEn) uEn.voice = vEn;
+          uEn.lang = vEn ? vEn.lang : 'en-AU';
+          uEn.rate = 0.94;
+          uEn.pitch = 1.04;
+          window.speechSynthesis.speak(uEn);
+        }
+        if (zhEnabled && zhText) {
+          const uZh = new SpeechSynthesisUtterance(zhText);
+          const vZh = pickVoice('zh');
+          if (vZh) uZh.voice = vZh;
+          uZh.lang = vZh ? vZh.lang : 'zh-CN';
+          uZh.rate = 1.02;
+          window.speechSynthesis.speak(uZh);
+        }
+      } catch (e) {}
+    }
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => { pickVoice('en'); pickVoice('zh'); };
+    }
+
+    function toggleVoice() {
+      voiceEnabled = !voiceEnabled;
+      const btn = document.getElementById('voiceToggle');
+      btn.textContent = voiceEnabled ? '🔊 Voice: ON' : '🔇 Voice: OFF';
+      btn.classList.toggle('active', voiceEnabled);
+      if (!voiceEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    function toggleZh() {
+      zhEnabled = !zhEnabled;
+      const btn = document.getElementById('zhToggle');
+      btn.textContent = zhEnabled ? '💬 中文提示: 开' : '💬 中文提示: 关';
+      btn.classList.toggle('active', zhEnabled);
+      document.querySelectorAll('.zh-line').forEach(el => {
+        el.style.display = zhEnabled ? '' : 'none';
+      });
+    }
+
+    // ===== MISSION DATA (17 Interactive Rounds) =====
+    const MISSIONS = [
+      {
+        id: 0,
+        title: 'Mission 1: Analogy Bridge',
+        type: 'analogy',
+        coachEn: 'Step 1: Build the action bridge first. Step 2: Match the SAME action — never pick words just from the same topic!',
+        coachZh: '口诀：先搭“动作关系桥”，再选“同一动作关系”的词，绝不选同主题词陷阱！',
+        items: [
+          {
+            pair: 'chef : meal',
+            bridgeBefore: 'A chef',
+            bridgeAfter: 'a meal.',
+            bridgeChoices: ['cooks / makes', 'eats with', 'sleeps inside'],
+            bridgeCorrect: 'cooks / makes',
+            bridgeFull: 'A chef makes a meal.',
+            options: [
+              { text: 'spoon : fork', trapEn: 'Sneaky Topic Trap! A spoon and fork are both in the kitchen, but a spoon does not make a fork.', trapZh: '这是主题词陷阱！勺子和叉子都在厨房，但勺子不会“做出”叉子。再试一次！' },
+              { text: 'tailor : coat', correct: true, winEn: 'Spot on! A chef makes a meal, and a tailor makes a coat!', winZh: '太准了！厨师做出饭菜，裁缝做出大衣，动作关系完全一致！' },
+              { text: 'kitchen : oven', trapEn: 'Kitchen and oven are both cooking words, but a kitchen does not cook an oven!', trapZh: '厨房和烤箱只是都在厨房主题里，不是“谁做出什么”哦！' },
+              { text: 'salt : pepper', trapEn: 'Salt and pepper go together on a table, yet salt does not make pepper!', trapZh: '盐和胡椒只是常见搭档，不是“创作者做出作品”哦！' }
+            ]
+          },
+          {
+            pair: 'ruler : length',
+            bridgeBefore: 'A ruler',
+            bridgeAfter: 'length.',
+            bridgeChoices: ['measures', 'paints', 'listens to'],
+            bridgeCorrect: 'measures',
+            bridgeFull: 'A ruler measures length.',
+            options: [
+              { text: 'clock : time', correct: true, winEn: 'Brilliant! A ruler measures length, and a clock measures time!', winZh: '棒极了！尺子测量长度，时钟测量时间！' },
+              { text: 'metre : short', trapEn: 'Watch out for the Topic Trap! Metre is about length, but a metre does not measure short.', trapZh: '小心主题词陷阱！米和短都跟长度有关，但“米”不是测量“短”的仪器。' },
+              { text: 'pencil : desk', trapEn: 'Both are in a classroom, yet a pencil does not measure a desk!', trapZh: '铅笔和书桌只是都在教室里，铅笔不是用来测量书桌的哦。' },
+              { text: 'line : straight', trapEn: 'A line can be straight, but a line is not a tool that measures straight.', trapZh: '直线和笔直不是“仪器测量对象”的关系哦！' }
+            ]
+          },
+          {
+            pair: 'poet : poem',
+            bridgeBefore: 'A poet',
+            bridgeAfter: 'a poem.',
+            bridgeChoices: ['writes / creates', 'hides under', 'climbs over'],
+            bridgeCorrect: 'writes / creates',
+            bridgeFull: 'A poet creates a poem.',
+            options: [
+              { text: 'rhyme : verse', trapEn: 'Aha, Topic Trap! Rhyme and verse are both poetry words, but a rhyme does not create a verse.', trapZh: '抓到主题词陷阱！押韵和诗行只是都和诗歌有关，不是“创作者做出作品”。' },
+              { text: 'carpenter : chair', correct: true, winEn: 'Yes! A poet creates a poem, and a carpenter creates a chair!', winZh: '答对了！诗人创作诗歌，木匠打造椅子！' },
+              { text: 'book : library', trapEn: 'A book lives in a library, yet a book does not create a library.', trapZh: '书在图书馆里，但书不会创作图书馆哦！' },
+              { text: 'pen : ink', trapEn: 'A pen holds ink, rather than being a person who creates a work.', trapZh: '钢笔装墨水，不是“创作者做出作品”的关系哦。' }
+            ]
+          },
+          {
+            pair: 'compass : direction',
+            bridgeBefore: 'A compass',
+            bridgeAfter: 'direction.',
+            bridgeChoices: ['shows', 'bakes', 'wears'],
+            bridgeCorrect: 'shows',
+            bridgeFull: 'A compass shows direction.',
+            options: [
+              { text: 'north : south', trapEn: 'Topic Trap! North and south are directions, not a tool that shows something.', trapZh: '主题词陷阱！北和南只是方向词，不是“仪器显示对象”哦。' },
+              { text: 'map : ocean', trapEn: 'Both are travel words, yet a map is not a tool that specifically measures an ocean.', trapZh: '地图和海洋都是航海主题词，再找找“仪器测量/显示对象”！' },
+              { text: 'scale : weight', correct: true, winEn: 'Awesome! A compass shows direction, and a scale shows weight!', winZh: '太聪明了！指南针指示方向，秤显示重量！' },
+              { text: 'needle : sharp', trapEn: 'A needle is sharp, which describes how it feels — not what it measures.', trapZh: '针很尖是特点描述，不是仪器测量对象哦。' }
+            ]
+          },
+          {
+            pair: 'sculptor : statue',
+            bridgeBefore: 'A sculptor',
+            bridgeAfter: 'a statue.',
+            bridgeChoices: ['makes / carves', 'buys a ticket for', 'listens to'],
+            bridgeCorrect: 'makes / carves',
+            bridgeFull: 'A sculptor makes a statue.',
+            options: [
+              { text: 'museum : ticket', trapEn: 'Sneaky Topic Trap! Statues sit in museums, yet a museum does not carve a ticket.', trapZh: '又是主题词陷阱！雕像在博物馆里，但博物馆不会“做出”门票。' },
+              { text: 'clay : smooth', trapEn: 'Clay can feel smooth, but clay is a material, not a creator making a work.', trapZh: '黏土很光滑是材料和特点，再找“谁做出什么”！' },
+              { text: 'baker : loaf', correct: true, winEn: 'Nailed it! A sculptor makes a statue, and a baker makes a loaf!', winZh: '完全掌握！雕塑家做出雕像，面包师做出面包！' },
+              { text: 'stage : applause', trapEn: 'Applause happens near a stage, yet a stage does not make applause.', trapZh: '舞台和掌声不是创作者与作品的关系哦。' }
+            ]
+          },
+          {
+            pair: 'violinist : violin',
+            bridgeBefore: 'A violinist',
+            bridgeAfter: 'a violin.',
+            bridgeChoices: ['plays', 'melts', 'locks inside'],
+            bridgeCorrect: 'plays',
+            bridgeFull: 'A violinist plays a violin.',
+            options: [
+              { text: 'drummer : drum', correct: true, winEn: 'Perfect finish! A violinist plays a violin, and a drummer plays a drum!', winZh: '完美通关！小提琴手拉小提琴，鼓手打鼓！' },
+              { text: 'bow : rosin', trapEn: 'Both belong to a violin case, yet a bow is not a musician playing rosin!', trapZh: '琴弓和松香都是小提琴配件，不是“演奏者演奏乐器”哦！' },
+              { text: 'music : loud', trapEn: 'Loud describes music, rather than a musician playing an instrument.', trapZh: '响亮是形容音乐的，不是“演奏者演奏乐器”！' },
+              { text: 'stage : bright', trapEn: 'Bright describes a stage, not a player and their instrument.', trapZh: '明亮是形容舞台的，找找“演奏者：乐器”！' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 1,
+        title: 'Mission 2: Describing Words',
+        type: 'single',
+        coachEn: 'Rule: After "grew / became / fell / felt / remained", always pick a DESCRIBING WORD (adjective) — not a naming word (noun)!',
+        coachZh: '口诀：看到 grew / became / fell / felt（变得/感到），后面选带“的”字的形容词（安静的、宁静的），不选名词！',
+        items: [
+          {
+            before: 'After the final violin note faded, the bright hall grew completely',
+            after: '.',
+            spokenFull: 'After the final violin note faded, the bright hall grew completely quiet.',
+            options: [
+              { text: 'silence', trapEn: '"Silence" is a naming word (noun). After "grew completely", pick a describing word!', trapZh: 'silence 是名词“寂静”；grew completely 后面要选形容词“安静的”！' },
+              { text: 'quietness', trapEn: '"Quietness" ends in -ness, so it is a noun. Try the describing word!', trapZh: '-ness 结尾是名词，再找“安静的”那个形容词！' },
+              { text: 'quiets', trapEn: '"Quiets" is a verb with -s. We need a describing word for the hall!', trapZh: '带 -s 的 quiets 是动词，这里要形容大厅“安静的”！' },
+              { text: 'quiet', correct: true, winEn: 'Yes! "The bright hall grew completely quiet." Quiet describes the hall!', winZh: '对了！grew completely quiet（变得完全安静的）！' }
+            ]
+          },
+          {
+            before: 'Once the violinists began the slow melody, the auditorium grew completely',
+            after: '.',
+            spokenFull: 'Once the violinists began the slow melody, the auditorium grew completely peaceful.',
+            options: [
+              { text: 'peaceful', correct: true, winEn: 'Spot on! "-ful" makes a describing word: grew completely peaceful!', winZh: '太棒了！-ful 结尾是形容词“宁静的”：grew completely peaceful！' },
+              { text: 'peace', trapEn: '"Peace" is a noun (a thing). Pick the describing word ending in -ful!', trapZh: 'peace 是名词“和平/宁静”；选 -ful 结尾的形容词“宁静的”！' },
+              { text: 'peacefully', trapEn: '"Peacefully" (-ly) describes an action, like "slept peacefully". Here we describe the auditorium!', trapZh: '-ly 是副词用来修饰动作，这里形容音乐厅本身，选形容词！' },
+              { text: 'peaces', trapEn: 'That is not a describing word. Look for the -ful adjective!', trapZh: '找找 -ful 结尾的形容词吧！' }
+            ]
+          },
+          {
+            before: 'The hall fell completely',
+            after: 'the moment the conductor raised his baton.',
+            spokenFull: 'The hall fell completely silent the moment the conductor raised his baton.',
+            options: [
+              { text: 'silence', trapEn: '"Silence" is a noun. After "fell completely", use the describing word!', trapZh: 'silence 是名词；fell completely（变得完全……）后面要接形容词！' },
+              { text: 'silences', trapEn: 'Watch out for that -s ending! "Silences" is not an adjective.', trapZh: '注意别选带 -s 的 silences，要选形容词“无声的”！' },
+              { text: 'silent', correct: true, winEn: 'Awesome! "The hall fell completely silent." You cracked that old trap!', winZh: '攻克老难题！fell completely silent（变得鸦雀无声的）！' },
+              { text: 'silently', trapEn: '"Silently" describes how someone moves. Here we describe the hall itself!', trapZh: 'silently 是副词修饰动作，这里形容大厅本身的状态哦！' }
+            ]
+          },
+          {
+            before: 'When the teammates listened to one another, their group plan became far more',
+            after: '.',
+            spokenFull: 'When the teammates listened to one another, their group plan became far more creative.',
+            options: [
+              { text: 'create', trapEn: '"Create" is an action verb. After "became far more", choose a describing word!', trapZh: 'create 是动词“创造”；became far more 后面要选形容词“有创意的”！' },
+              { text: 'creation', trapEn: 'Words ending in -tion are nouns. Look for the describing word ending in -ive!', trapZh: '-tion 结尾是名词，找找 -ive 结尾的形容词！' },
+              { text: 'creatively', trapEn: '"Creatively" (-ly) describes an action. Here we describe "their group plan"!', trapZh: '-ly 是副词，这里形容的是“小组方案”！' },
+              { text: 'creative', correct: true, winEn: 'Yes! "Their group plan became far more creative." Ready for Week 2!', winZh: '完全正确！became far more creative（变得更有创意的）！' }
+            ]
+          },
+          {
+            before: 'Oliver noticed my',
+            after: 'glance at the clock and smiled reassuringly.',
+            spokenFull: 'Oliver noticed my worried glance at the clock and smiled reassuringly.',
+            options: [
+              { text: 'worry', trapEn: 'Before a noun like "glance", we need the describing word "worried", not "worry"!', trapZh: '在名词 glance（一瞥）前面，要用形容词“担心的 worried”，不用 worry！' },
+              { text: 'worried', correct: true, winEn: 'Brilliant! "My worried glance" sounds like a true young author!', winZh: '地道满分！my worried glance（我担心的一瞥）！' },
+              { text: 'worries', trapEn: '"Worries" is a plural noun or verb. Pick the describing word for "glance"!', trapZh: 'worries 不是形容词，选修饰 glance 的形容词 worried！' },
+              { text: 'worryingly', trapEn: '"Worryingly" is an adverb (-ly). Before the noun "glance", use an adjective!', trapZh: '-ly 是副词，名词前面要放形容词哦！' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 2,
+        title: 'Mission 3: Verb Lightning',
+        type: 'single',
+        coachEn: 'No sneaky "-ed" on irregular verbs! And remember: "had" loves the -en family (fallen, written, broken), and "re-c-ei-ved" puts e before i after c!',
+        coachZh: '口诀：5 个常用不规则动词绝不乱加 -ed（sank / shot / stuck / stood / gave）；had 后配 -en；received 在 c 后写 ei！',
+        items: [
+          {
+            before: 'Five minutes before the concert, my heart',
+            after: 'when I spotted the missing page.',
+            spokenFull: 'Five minutes before the concert, my heart sank when I spotted the missing page.',
+            options: [
+              { text: 'sanked', trapEn: 'Careful! "Sink" is irregular — never add -ed to "sank"!', trapZh: 'sink 是不规则动词，过去式已经是 sank，绝不能再加 -ed！' },
+              { text: 'sank', correct: true, winEn: 'Boom! "My heart sank." Clean and sharp!', winZh: '秒杀！sink → sank（我的心一沉）！' },
+              { text: 'sinked', trapEn: 'We never say "sinked" in English. Say "sink — sank"!', trapZh: '英语里没有 sinked，记住口诀 sink → sank！' },
+              { text: 'sink', trapEn: 'Our story is in the past tense, so "sink" changes to its past form!', trapZh: '过去时故事里，把 sink 变成过去式哦！' }
+            ]
+          },
+          {
+            before: 'Meixin and I quickly',
+            after: 'our hands out to catch the curling corner.',
+            spokenFull: 'Meixin and I quickly shot our hands out to catch the curling corner.',
+            options: [
+              { text: 'shooted', trapEn: '"Shoot" is irregular — never write "shooted"! Say "shoot — shot"!', trapZh: 'shoot 是不规则动词，不写 shooted，记住 shoot → shot！' },
+              { text: 'shot', correct: true, winEn: 'Yes! "Shoot — shot!" Zero sneaky -ed!', winZh: '答对了！shoot → shot！' },
+              { text: 'shoot', trapEn: 'In a past-tense story, change "shoot" to its short past form!', trapZh: '故事是过去时，把 shoot 换成过去式哦！' },
+              { text: 'shoted', trapEn: '"Shot" is already past tense — no extra -ed needed!', trapZh: 'shot 本身就是过去式，不用再加 -ed 啦！' }
+            ]
+          },
+          {
+            before: 'I pulled out a glue stick and carefully',
+            after: 'the curling corner flat.',
+            spokenFull: 'I pulled out a glue stick and carefully stuck the curling corner flat.',
+            options: [
+              { text: 'sticked', trapEn: '"Stick" is irregular — never write "sticked"! Say "stick — stuck"!', trapZh: 'stick 是不规则动词，不写 sticked，记住 stick → stuck！' },
+              { text: 'stick', trapEn: 'Keep the sentence in past tense: "pulled ... and stuck"!', trapZh: '前面用了 pulled，后面也要用过去式 stuck 哦！' },
+              { text: 'stuck', correct: true, winEn: 'Nailed it! "Stick — stuck!" Super crisp!', winZh: '太棒了！stick → stuck！' },
+              { text: 'stucked', trapEn: '"Stuck" is already past tense — no -ed needed!', trapZh: 'stuck 已经是过去式了，不要多加 -ed 哦！' }
+            ]
+          },
+          {
+            before: 'My art teacher',
+            after: 'beside us and later ______ us an award!',
+            spokenFull: 'My art teacher stood beside us and later gave us an award!',
+            options: [
+              { text: 'standed ... gived', trapEn: 'Both "stand" and "give" are irregular! Say "stand → stood" and "give → gave"!', trapZh: 'stand 和 give 都是不规则动词：stand → stood，give → gave！' },
+              { text: 'stood ... gived', trapEn: 'You nailed "stood"! Now fix "gived" — the past of "give" is "gave"!', trapZh: 'stood 对了！give 的过去式是 gave，不是 gived！' },
+              { text: 'standed ... gave', trapEn: 'You nailed "gave"! Now fix "standed" — the past of "stand" is "stood"!', trapZh: 'gave 对了！stand 的过去式是 stood，不是 standed！' },
+              { text: 'stood ... gave', correct: true, winEn: 'Double win! "Stood beside us and gave us an award!"', winZh: '双杀满分！stand → stood，give → gave！' }
+            ]
+          },
+          {
+            before: 'Maya pointed to the board where she',
+            after: 'the team strategy.',
+            spokenFull: 'Maya pointed to the board where she had written the team strategy.',
+            options: [
+              { text: 'have wrote', trapEn: 'For a past story, keep "had" (not "have") and pick the -en form: "had written"!', trapZh: '讲过去的事用 had（不改 have），后面配带 -en 的第 3 形态 written！' },
+              { text: 'had wrote', trapEn: 'Almost! After "had", always use the 3rd form ending in -en: "had written"!', trapZh: '很接近啦！had 后面固定配第 3 列带 -en 的 written！' },
+              { text: 'had written', correct: true, winEn: 'Champion! "had fallen, had written, had broken" — all locked in!', winZh: '彻底锁死！had fallen / had written / had broken！' },
+              { text: 'had writed', trapEn: '"Write" is irregular: write — wrote — had written!', trapZh: 'write 是不规则动词，三态是 write – wrote – had written！' }
+            ]
+          },
+          {
+            before: 'After our smooth duet, we',
+            after: 'warm applause and ______.',
+            spokenFull: 'After our smooth duet, we received warm applause and sighed with relief.',
+            options: [
+              { text: 'recieved ... sighed with reliefed', trapEn: 'Check two secrets: after "c" write "ei" (received), and never add -ed to the noun "relief"!', trapZh: '记住两个秘诀：c 后面写 ei（received）；名词 relief 绝不加 -ed！' },
+              { text: 'received ... sighed with relief', correct: true, winEn: 'Grand Finale! "re-c-ei-ved" and "sighed with relief" — 100% scholarship standard!', winZh: '终极满分！re-c-ei-ved + sighed with relief，奖学金级精准度！' },
+              { text: 'recieved ... sighed with relief', trapEn: '"Sighed with relief" is spotless! Now check the spelling after "c": re-c-ei-ved!', trapZh: 'sighed with relief 全对！再看一眼 c 后面的字母顺序：e 在 i 前（received）！' },
+              { text: 'received ... sighed in reliefed', trapEn: '"Received" is spotless! Now remember: "sighed WITH relief" — no -ed on relief!', trapZh: 'received 拼对啦！固定搭配是 sighed with relief，不要加 -ed！' }
+            ]
+          }
+        ]
+      }
+    ];
+
+    // ===== APP STATE =====
+    let fullRun = false;
+    let currentMissionIdx = 0;
+    let currentItemIdx = 0;
+    let analogyStep = 1; // 1 = build bridge, 2 = pick matching pair
+    let hadMistakeOnCurrent = false;
+    let completedMissions = [false, false, false];
+    let starsEarned = new Set(); // "m-i"
+    let firstTryWins = new Set(); // "m-i"
+    let lastSpokenEn = '';
+    let lastSpokenZh = '';
+
+    function updateStarCounter() {
+      document.getElementById('starCounter').textContent = `⭐ ${starsEarned.size} / 17`;
+      MISSIONS.forEach((m, idx) => {
+        const tile = document.getElementById(`tile-${idx}`);
+        const st = document.getElementById(`status-${idx}`);
+        if (completedMissions[idx]) {
+          tile.classList.add('done');
+          st.textContent = '✓ Cleared! Tap to replay';
+        } else {
+          tile.classList.remove('done');
+          st.textContent = `Ready · ${m.items.length} rounds`;
+        }
+      });
+    }
+
+    function goHome() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      document.getElementById('homeScreen').classList.remove('hidden');
+      document.getElementById('missionScreen').classList.add('hidden');
+      document.getElementById('completeScreen').classList.add('hidden');
+      updateStarCounter();
+    }
+
+    function startFullAdventure() {
+      ensureAudio();
+      playChime('step');
+      fullRun = true;
+      startMission(0, true);
+    }
+
+    function startMission(idx, keepFullRun = false) {
+      ensureAudio();
+      if (!keepFullRun) fullRun = false;
+      currentMissionIdx = idx;
+      currentItemIdx = 0;
+      document.getElementById('homeScreen').classList.add('hidden');
+      document.getElementById('completeScreen').classList.add('hidden');
+      document.getElementById('missionScreen').classList.remove('hidden');
+      renderQuestion();
+    }
+
+    function replayCurrentPrompt() {
+      ensureAudio();
+      speakSequence(lastSpokenEn, lastSpokenZh);
+    }
+
+    function renderQuestion() {
+      const m = MISSIONS[currentMissionIdx];
+      const item = m.items[currentItemIdx];
+      hadMistakeOnCurrent = false;
+      analogyStep = 1;
+
+      const pct = Math.round(((currentItemIdx) / m.items.length) * 100);
+      document.getElementById('progressFill').style.width = `${pct}%`;
+      document.getElementById('progressLabel').textContent = `${m.title} · ${currentItemIdx + 1} / ${m.items.length}`;
+
+      document.getElementById('coachEn').textContent = m.coachEn;
+      document.getElementById('coachZh').textContent = m.coachZh;
+      document.getElementById('coachZh').style.display = zhEnabled ? '' : 'none';
+
+      const fb = document.getElementById('feedbackBox');
+      fb.className = 'feedback-box';
+      document.getElementById('nextBtn').classList.add('hidden');
+
+      if (m.type === 'analogy') {
+        renderAnalogyStep1(item);
+      } else {
+        renderSingleQuestion(item);
+      }
+    }
+
+    function renderAnalogyStep1(item) {
+      const stage = document.getElementById('promptStage');
+      stage.innerHTML = `
+        <div class="step-badge">Step 1 of 2 · Build the Action Bridge</div>
+        <div class="pair-display">${item.pair}</div>
+        <div class="sentence-display">
+          ${item.bridgeBefore} <span class="blank-slot" id="bridgeSlot">______</span> ${item.bridgeAfter}
+        </div>
+      `;
+
+      const grid = document.getElementById('optionsGrid');
+      grid.innerHTML = '';
+      const letters = ['1', '2', '3'];
+      item.bridgeChoices.forEach((choice, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerHTML = `<span class="opt-letter">${letters[idx]}</span><span>${choice}</span>`;
+        btn.onclick = () => handleBridgePick(btn, choice, item);
+        grid.appendChild(btn);
+      });
+
+      const pairSpoken = item.pair.replace(':', ' is to ');
+      lastSpokenEn = `${pairSpoken}. Step 1: Build the bridge. ${item.bridgeBefore} ... what ... ${item.bridgeAfter}`;
+      lastSpokenZh = currentItemIdx === 0 ? '第一步：先选中间的动作词，搭好关系桥！' : '';
+      speakSequence(lastSpokenEn, lastSpokenZh);
+    }
+
+    function handleBridgePick(btn, choice, item) {
+      ensureAudio();
+      if (choice === item.bridgeCorrect) {
+        playChime('step');
+        btn.classList.add('correct');
+        const slot = document.getElementById('bridgeSlot');
+        if (slot) {
+          slot.textContent = choice;
+          slot.classList.add('filled');
+        }
+        analogyStep = 2;
+        setTimeout(() => renderAnalogyStep2(item), 550);
+      } else {
+        playChime('hint');
+        btn.classList.add('try-again');
+        showFeedback('hint', 'Try another action verb!', `Think about what ${item.bridgeBefore.toLowerCase()} actually does with ${item.bridgeAfter}`, '想想前面这个词对后面做的真实动作是什么哦！');
+        speakSequence(`Try another action verb! Think about what ${item.bridgeBefore.toLowerCase()} does.`, '再想想真实的动作关系！');
+      }
+    }
+
+    function renderAnalogyStep2(item) {
+      const fb = document.getElementById('feedbackBox');
+      fb.className = 'feedback-box';
+
+      const stage = document.getElementById('promptStage');
+      stage.innerHTML = `
+        <div class="step-badge">Step 2 of 2 · Match the Same Bridge</div>
+        <div class="pair-display">${item.pair}</div>
+        <div class="bridge-banner">🌉 Bridge: ${item.bridgeFull}</div>
+      `;
+
+      const grid = document.getElementById('optionsGrid');
+      grid.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+      item.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerHTML = `<span class="opt-letter">${letters[idx]}</span><span>${opt.text}</span>`;
+        btn.onclick = () => handleAnswerPick(btn, opt, item, true);
+        grid.appendChild(btn);
+      });
+
+      lastSpokenEn = `Great bridge! ${item.bridgeFull} Now pick the pair that fits the exact same bridge.`;
+      lastSpokenZh = '现在把选项套进同一座关系桥里选出来，不要掉进同主题词陷阱哦！';
+      speakSequence(lastSpokenEn, lastSpokenZh);
+    }
+
+    function renderSingleQuestion(item) {
+      const stage = document.getElementById('promptStage');
+      stage.innerHTML = `
+        <div class="step-badge">Tap the Best Word</div>
+        <div class="sentence-display">
+          ${item.before} <span class="blank-slot" id="singleSlot">______</span> ${item.after}
+        </div>
+      `;
+
+      const grid = document.getElementById('optionsGrid');
+      grid.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+      item.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerHTML = `<span class="opt-letter">${letters[idx]}</span><span>${opt.text}</span>`;
+        btn.onclick = () => handleAnswerPick(btn, opt, item, false);
+        grid.appendChild(btn);
+      });
+
+      lastSpokenEn = `${item.before} ... blank ... ${item.after.replace('______', 'blank')}`;
+      lastSpokenZh = currentItemIdx === 0 ? MISSIONS[currentMissionIdx].coachZh : '';
+      speakSequence(lastSpokenEn, lastSpokenZh);
+    }
+
+    function handleAnswerPick(btn, opt, item, isAnalogy) {
+      ensureAudio();
+      const key = `${currentMissionIdx}-${currentItemIdx}`;
+
+      if (opt.correct) {
+        playChime('ok');
+        btn.classList.add('correct');
+        document.querySelectorAll('#optionsGrid .option-btn').forEach(b => b.disabled = true);
+
+        if (!isAnalogy) {
+          const slot = document.getElementById('singleSlot');
+          if (slot) {
+            slot.textContent = opt.text;
+            slot.classList.add('filled');
+          }
+        }
+
+        starsEarned.add(key);
+        if (!hadMistakeOnCurrent) firstTryWins.add(key);
+        updateStarCounter();
+
+        showFeedback('good', '🌟 Star Unlocked!', opt.winEn, opt.winZh);
+        const speakWin = isAnalogy ? opt.winEn : `${item.spokenFull} ${opt.winEn}`;
+        lastSpokenEn = speakWin;
+        lastSpokenZh = opt.winZh;
+        speakSequence(speakWin, opt.winZh);
+
+        const nextBtn = document.getElementById('nextBtn');
+        const m = MISSIONS[currentMissionIdx];
+        if (currentItemIdx < m.items.length - 1) {
+          nextBtn.textContent = 'Next Round →';
+        } else if (fullRun && currentMissionIdx < MISSIONS.length - 1) {
+          nextBtn.textContent = `Start Mission ${currentMissionIdx + 2} →`;
+        } else {
+          nextBtn.textContent = 'Finish & Claim Trophy 🏆';
+        }
+        nextBtn.classList.remove('hidden');
+      } else {
+        hadMistakeOnCurrent = true;
+        playChime('hint');
+        btn.classList.add('try-again');
+        showFeedback('hint', '💡 Quick Coach Clue — Try Again!', opt.trapEn, opt.trapZh);
+        lastSpokenEn = opt.trapEn;
+        lastSpokenZh = opt.trapZh;
+        speakSequence(opt.trapEn, opt.trapZh);
+      }
+    }
+
+    function showFeedback(kind, title, en, zh) {
+      const fb = document.getElementById('feedbackBox');
+      fb.className = `feedback-box show ${kind}`;
+      document.getElementById('fbTitle').textContent = title;
+      document.getElementById('fbEn').textContent = en;
+      const zhEl = document.getElementById('fbZh');
+      zhEl.textContent = zh || '';
+      zhEl.style.display = (zhEnabled && zh) ? '' : 'none';
+    }
+
+    function nextQuestion() {
+      ensureAudio();
+      const m = MISSIONS[currentMissionIdx];
+      if (currentItemIdx < m.items.length - 1) {
+        currentItemIdx++;
+        renderQuestion();
+      } else {
+        completedMissions[currentMissionIdx] = true;
+        updateStarCounter();
+        if (fullRun && currentMissionIdx < MISSIONS.length - 1) {
+          playChime('win');
+          currentMissionIdx++;
+          currentItemIdx = 0;
+          renderQuestion();
+        } else {
+          showCompleteScreen();
+        }
+      }
+    }
+
+    function showCompleteScreen() {
+      playChime('win');
+      document.getElementById('missionScreen').classList.add('hidden');
+      document.getElementById('completeScreen').classList.remove('hidden');
+
+      const clearedCount = starsEarned.size;
+      const accuracy = clearedCount > 0 ? Math.round((firstTryWins.size / clearedCount) * 100) : 100;
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+
+      const allDone = completedMissions.every(Boolean);
+      document.getElementById('completeTitle').textContent = allDone
+        ? 'All 3 Missions Complete, Caroline! 🏆'
+        : `${MISSIONS[currentMissionIdx].title} Cleared! 🌟`;
+      document.getElementById('completeSub').textContent = allDone
+        ? 'You unlocked every single rule and are all powered up for Week 2!'
+        : 'Awesome focus! Jump back to the menu to clear the remaining missions anytime.';
+
+      document.getElementById('finalStars').textContent = `⭐ ${clearedCount} / 17`;
+      document.getElementById('firstTryRate').textContent = `${accuracy}%`;
+      document.getElementById('finishClock').textContent = `${hh}:${mm}`;
+
+      const msgEn = allDone
+        ? 'Fantastic work, Caroline! You completed all three missions and unlocked your analogy bridges, describing words, and irregular verbs!'
+        : 'Great job, Caroline! You cleared this mission!';
+      speakSequence(msgEn, allDone ? '太棒了，三个语音闯关全部通关！现在去做 C1D5 改错和 Week 2 会超级顺手！' : '本关通关啦，真棒！');
+    }
+
+    function resetAndReplay() {
+      completedMissions = [false, false, false];
+      starsEarned.clear();
+      firstTryWins.clear();
+      updateStarCounter();
+      startFullAdventure();
+    }
+
+    updateStarCounter();
+  </script>
+</body>
+</html>
