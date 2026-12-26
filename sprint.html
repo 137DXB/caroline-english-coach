@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Caroline's VR Timer &amp; Spelling Studio 🎵✨</title>
+  <style>
+    :root {
+      --pink-bg: #fff5f8;
+      --pink-card: #ffffff;
+      --pink-soft: #fce4ec;
+      --pink-mid: #f48fb1;
+      --pink-deep: #c2185b;
+      --pink-dark: #880e4f;
+      --gold: #ffb300;
+      --gold-soft: #fff8e1;
+      --mint: #2e7d32;
+      --mint-soft: #e8f5e9;
+      --ink: #222222;
+      --muted: #5f6368;
+      --radius: 20px;
+      --shadow: 0 10px 28px rgba(194, 24, 91, 0.10);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(160deg, #fff5f8 0%, #fff9f2 55%, #f8f2ff 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 16px 14px 44px;
+    }
+    .shell { max-width: 740px; margin: 0 auto; }
+
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      background: rgba(255,255,255,0.95); border: 2px solid #f8bbd0; border-radius: 18px;
+      padding: 10px 14px; margin-bottom: 16px; box-shadow: 0 4px 14px rgba(194,24,91,0.06);
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; color: var(--pink-dark); font-size: 15.5px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      border: 1.5px solid #f48fb1; background: #fff; color: var(--pink-dark);
+      border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .pill.on { background: var(--pink-soft); border-color: var(--pink-deep); }
+
+    .tabs { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; margin-bottom: 16px; }
+    .tab-btn {
+      background: #fff; border: 2px solid #f8bbd0; border-radius: 16px; padding: 13px;
+      text-align: left; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--pink-soft); border-color: var(--pink-deep); }
+    .tab-btn strong { display: block; font-size: 15px; color: var(--pink-dark); }
+    .tab-btn span { font-size: 12.5px; color: var(--muted); }
+
+    .card {
+      background: var(--pink-card); border-radius: var(--radius); padding: 22px 20px;
+      box-shadow: var(--shadow); border: 2px solid #fce4ec; position: relative; overflow: hidden;
+    }
+    .ribbon { position: absolute; top: 0; left: 0; right: 0; height: 7px; background: linear-gradient(90deg, #ec407a, #ffb300, #ab47bc); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    h2 { margin: 4px 0 6px; font-size: 21px; color: var(--pink-dark); }
+    .lead { margin: 0 0 14px; font-size: 14px; color: var(--muted); line-height: 1.55; }
+
+    .bar-row {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      background: #fff9fb; border: 1.5px solid #f8bbd0; border-radius: 14px;
+      padding: 10px 12px; margin-bottom: 14px; font-size: 13px; font-weight: 700;
+    }
+    .timer-track { width: 100%; height: 10px; background: #fce4ec; border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
+    .timer-fill { height: 100%; background: linear-gradient(90deg, #ec407a, #ffb300); transition: width 0.25s linear; }
+
+    .btn {
+      border: none; border-radius: 14px; padding: 11px 16px; font-size: 14px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-primary { background: linear-gradient(135deg, #d81b60, #ad1457); color: #fff; }
+    .btn-soft { background: var(--pink-soft); color: var(--pink-dark); border: 1.5px solid var(--pink-mid); }
+    .btn-gold { background: var(--gold-soft); color: #9a5b00; border: 1.5px solid #ffd54f; }
+
+    .q-box {
+      background: #fff9fb; border: 2px solid #f8bbd0; border-radius: 16px; padding: 18px;
+    }
+    .q-tag {
+      display: inline-block; background: var(--pink-soft); color: var(--pink-deep);
+      border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 700; margin-bottom: 8px;
+    }
+    .q-text { font-size: 16.5px; font-weight: 700; line-height: 1.5; margin-bottom: 12px; }
+    .opt-grid { display: grid; gap: 9px; }
+    .opt-btn {
+      width: 100%; text-align: left; background: #fff; border: 2px solid #f8bbd0;
+      border-radius: 13px; padding: 12px 14px; font-size: 15px; font-weight: 600; cursor: pointer;
+    }
+    .opt-btn:hover { border-color: var(--pink-deep); background: #fff5f8; }
+    .opt-btn.ok { background: var(--mint-soft); border-color: #66bb6a; color: var(--mint); }
+    .opt-btn.hint { background: var(--gold-soft); border-color: #ffb300; }
+
+    .fb {
+      margin-top: 12px; border-radius: 13px; padding: 12px 14px; font-size: 14px; line-height: 1.55; display: none;
+    }
+    .fb.show { display: block; }
+    .fb.good { background: var(--mint-soft); border: 1.5px solid #81c784; color: #1b5e20; }
+    .fb.clue { background: var(--gold-soft); border: 1.5px solid #ffd54f; color: #7c4a00; }
+
+    input[type="text"], input[type="password"] {
+      width: 100%; border: 2px solid #f8bbd0; border-radius: 13px; padding: 11px 13px;
+      font-size: 17px; font-weight: 700; text-align: center; outline: none;
+    }
+    input:focus { border-color: var(--pink-deep); }
+    .copy3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; margin-top: 8px; }
+    @media (max-width: 520px) { .copy3 { grid-template-columns: 1fr; } }
+
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.42); display: none;
+      align-items: center; justify-content: center; padding: 16px; z-index: 99;
+    }
+    .modal-bg.show { display: flex; }
+    .modal { background: #fff; border-radius: 18px; max-width: 440px; width: 100%; padding: 20px; }
+  </style>
+</head>
+<body>
+<div class="shell">
+  <div class="topbar">
+    <div class="brand">🎵 Caroline's VR &amp; Spelling Studio</div>
+    <div class="controls">
+      <a class="pill" href="./index.html">← Voice Missions</a>
+      <button class="pill on" id="vBtn" onclick="toggleVoice()">🔊 Voice: ON</button>
+      <button class="pill" id="apiBtn" onclick="openModal()">⚙️ Gemini AI: Built-in</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('vr', this)">
+      <strong>⚡ VR Lightning Timer</strong>
+      <span>40s → 30s EduTest Pace · Zero Blanks</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('spell', this)">
+      <strong>🎧 Spelling &amp; Verbs Dictation</strong>
+      <span>Active Words + Irregular Past Verbs</span>
+    </button>
+  </div>
+
+  <!-- TAB 1: VR LIGHTNING TIMER -->
+  <div id="tab-vr" class="panel active">
+    <div class="card">
+      <div class="ribbon"></div>
+      <h2>VR Lightning Sprint (40s → 30s Pace)</h2>
+      <p class="lead">Practise calm, quick EduTest Verbal Reasoning! Pick your pace below, build the relationship bridge, and remember our golden habit: <strong>choose your best answer—never leave a blank</strong>.</p>
+
+      <div class="bar-row">
+        <span id="vrMeta">Question 1 / 8 · ⭐ 0</span>
+        <span id="vrClock">⏱️ 40s</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="pill on" id="pace40" onclick="setPace(40)">40s Warmup</button>
+          <button class="pill" id="pace30" onclick="setPace(30)">30s Exam Pace</button>
+          <button class="pill" onclick="generateGeminiVR()">✨ AI Fresh Set</button>
+        </div>
+      </div>
+
+      <div class="timer-track"><div class="timer-fill" id="timerFill" style="width:100%;"></div></div>
+
+      <div class="q-box" id="vrBox"></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: SPELLING & IRREGULAR VERBS DICTATION -->
+  <div id="tab-spell" class="panel">
+    <div class="card">
+      <div class="ribbon"></div>
+      <h2>Syllable Spelling &amp; Irregular Verbs Dictation</h2>
+      <p class="lead">Listen to the word and sunny context sentence, then spell it cleanly. If a word needs extra practice, check the syllable pattern and type it smoothly 3 times.</p>
+
+      <div class="bar-row">
+        <span id="spMeta">Word 1 / 17 · ⭐ 0</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="pill on" id="spAll" onclick="setSpellPool('all')">All (17)</button>
+          <button class="pill" id="spWords" onclick="setSpellPool('word')">Spelling (12)</button>
+          <button class="pill" id="spVerbs" onclick="setSpellPool('verb')">Irregular Verbs (5)</button>
+        </div>
+      </div>
+
+      <div class="q-box" style="text-align:center;">
+        <div id="spTag"></div>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0;">
+          <button class="btn btn-primary" onclick="speakWord(false)">🔊 Hear Word</button>
+          <button class="btn btn-soft" onclick="speakWord(true)">📖 Hear Sentence</button>
+          <button class="btn btn-gold" onclick="showSyl()">💡 Syllable Hint</button>
+        </div>
+        <div id="spSentence" style="font-size:16px;margin:12px 0;line-height:1.55;"></div>
+        <input id="spInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Type spelling here..." style="max-width:320px;" onkeydown="if(event.key==='Enter') checkSpell()" />
+        <div style="margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="checkSpell()">Check ✨</button>
+          <button class="btn btn-soft" id="spNext" style="display:none;" onclick="nextSpell()">Next Word →</button>
+        </div>
+        <div class="fb" id="spFb" style="text-align:left;"></div>
+      </div>
+
+      <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <span style="font-size:12.5px;color:var(--muted);">Done with your set? Copy your sunny report for Mum &amp; your progress log.</span>
+        <button class="btn btn-soft" onclick="copyReport()">📋 Copy Session Report</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- API Key Modal -->
+<div class="modal-bg" id="apiModal" onclick="if(event.target===this) closeModal()">
+  <div class="modal">
+    <h3 style="margin-top:0;color:var(--pink-dark);">✨ Optional Gemini API Key</h3>
+    <p style="font-size:13px;color:var(--muted);line-height:1.5;">Paste your Google AI Studio key to unlock unlimited brand-new sunny EduTest VR questions via "AI Fresh Set". Stored <strong>only on this device's browser</strong>, never uploaded anywhere.</p>
+    <input type="password" id="keyInput" placeholder="AIza..." style="text-align:left;font-size:14px;" />
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="saveKey()">Save Locally</button>
+      <button class="btn btn-soft" onclick="clearKey()">Clear Key</button>
+      <button class="btn btn-soft" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let voiceOn = true;
+let apiKey = localStorage.getItem('caroline_gemini_api_key') || '';
+const MODEL = 'gemini-2.5-flash';
+
+function updateApiBtn() {
+  const b = document.getElementById('apiBtn');
+  b.textContent = apiKey ? '✨ Gemini AI: Connected' : '⚙️ Gemini AI: Built-in';
+  b.classList.toggle('on', !!apiKey);
+}
+function openModal() { document.getElementById('keyInput').value = apiKey; document.getElementById('apiModal').classList.add('show'); }
+function closeModal() { document.getElementById('apiModal').classList.remove('show'); }
+function saveKey() {
+  apiKey = document.getElementById('keyInput').value.trim();
+  if (apiKey) localStorage.setItem('caroline_gemini_api_key', apiKey);
+  else localStorage.removeItem('caroline_gemini_api_key');
+  updateApiBtn(); closeModal();
+}
+function clearKey() { apiKey = ''; localStorage.removeItem('caroline_gemini_api_key'); document.getElementById('keyInput').value = ''; updateApiBtn(); closeModal(); }
+
+function toggleVoice() {
+  voiceOn = !voiceOn;
+  const b = document.getElementById('vBtn');
+  b.textContent = voiceOn ? '🔊 Voice: ON' : '🔇 Voice: OFF';
+  b.classList.toggle('on', voiceOn);
+  if (!voiceOn && window.speechSynthesis) speechSynthesis.cancel();
+}
+function speak(text, rate = 0.92) {
+  if (!voiceOn || !('speechSynthesis' in window)) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const vs = speechSynthesis.getVoices() || [];
+    const pref = vs.find(v => /en-AU/i.test(v.lang)) || vs.find(v => /en-GB/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang));
+    if (pref) u.voice = pref;
+    u.lang = pref ? pref.lang : 'en-AU';
+    u.rate = rate;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-' + id).classList.add('active');
+  if (id === 'vr') startVrClock(); else clearInterval(vrTimer);
+}
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// ========== TAB 1: VR LIGHTNING SPRINT ==========
+let vrQuestions = [
+  {
+    type: 'Analogy Bridge (Maker → Creation)',
+    q: 'BAKER is to CAKE as PAINTER is to _____ (Bridge: A baker creates a cake.)',
+    opts: ['brush : palette', 'mural', 'gallery', 'apron'],
+    ans: 1,
+    why: 'A baker creates a cake, and a painter creates a mural! Brush and gallery are topic relatives, not the finished creation.'
+  },
+  {
+    type: 'Analogy Bridge (Musician → Instrument)',
+    q: 'VIOLINIST is to VIOLIN as PIANIST is to _____ (Bridge: A violinist plays a violin.)',
+    opts: ['piano', 'concert', 'melody', 'music stand'],
+    ans: 0,
+    why: 'Match the exact action bridge: a violinist plays a violin, and a pianist plays a piano.'
+  },
+  {
+    type: 'Word-Class Precision',
+    q: 'After the lively rehearsal ended, the sunny music hall grew completely _____.',
+    opts: ['peace', 'peacefully', 'peaceful', 'peaced'],
+    ans: 2,
+    why: 'Linking verbs like "grew" or "became" describe the hall using an adjective: "grew completely peaceful".'
+  },
+  {
+    type: 'Word-Class Precision',
+    q: 'Maya gave her partner a quick, _____ smile before stepping onto the stage.',
+    opts: ['confidence', 'confident', 'confidently', 'confide'],
+    ans: 1,
+    why: 'Before the noun "smile", we need a describing word (adjective): "a confident smile".'
+  },
+  {
+    type: 'Sunny Syllogism',
+    q: 'All students in Team Nova practise teamwork puzzles. Leo is in Team Nova. Therefore:',
+    opts: ['Leo loves painting.', 'Leo practises teamwork puzzles.', 'Every student at school is in Team Nova.', 'Leo plays the cello.'],
+    ans: 1,
+    why: 'Because Leo is inside the group "Team Nova", everything true for ALL members of Team Nova is definitely true for Leo.'
+  },
+  {
+    type: 'Letter Coding (+1 Shift)',
+    q: 'In a secret code, every letter moves forward by +1 (A→B, B→C). What is the code for ART?',
+    opts: ['BSU', 'ZQS', 'BTU', 'ASU'],
+    ans: 0,
+    why: 'A + 1 = B, R + 1 = S, T + 1 = U → BSU!'
+  },
+  {
+    type: 'Analogy Bridge (Part → Whole)',
+    q: 'PETAL is to FLOWER as PAGE is to _____ (Bridge: A petal is one part of a flower.)',
+    opts: ['storyteller', 'library', 'book', 'pencil'],
+    ans: 2,
+    why: 'A petal is a part of a flower, and a page is a part of a book!'
+  },
+  {
+    type: 'Letter Coding (-1 Shift)',
+    q: 'Now shift every letter backward by -1 (B→A, C→B). What is the code for SUN?',
+    opts: ['TVO', 'RTM', 'RUM', 'STN'],
+    ans: 1,
+    why: 'S - 1 = R, U - 1 = T, N - 1 = M → RTM!'
+  }
+];
+
+let vrPace = 40;
+let vrIdx = 0;
+let vrStars = 0;
+let vrLeft = 40;
+let vrTimer = null;
+let vrAnswered = false;
+
+function setPace(sec) {
+  vrPace = sec;
+  document.getElementById('pace40').classList.toggle('on', sec === 40);
+  document.getElementById('pace30').classList.toggle('on', sec === 30);
+  vrIdx = 0; vrStars = 0;
+  renderVr();
+}
+
+function startVrClock() {
+  clearInterval(vrTimer);
+  vrLeft = vrPace;
+  updateClockUI();
+  vrTimer = setInterval(() => {
+    if (vrAnswered) return;
+    vrLeft = Math.max(0, vrLeft - 1);
+    updateClockUI();
+    if (vrLeft === 0) {
+      clearInterval(vrTimer);
+      const fb = document.getElementById('vrFb');
+      if (fb) {
+        fb.className = 'fb show clue';
+        fb.innerHTML = '<strong>Gentle Pace Nudge:</strong> Time is up for this timer—pick your best answer now to practise our zero-blank habit!';
+      }
+    }
+  }, 1000);
+}
+
+function updateClockUI() {
+  document.getElementById('vrClock').textContent = `⏱️ ${vrLeft}s`;
+  document.getElementById('timerFill').style.width = `${Math.round((vrLeft / vrPace) * 100)}%`;
+}
+
+function renderVr() {
+  const item = vrQuestions[vrIdx];
+  vrAnswered = false;
+  document.getElementById('vrMeta').textContent = `Question ${vrIdx + 1} / ${vrQuestions.length} · ⭐ ${vrStars}`;
+  document.getElementById('vrBox').innerHTML = `
+    <div class="q-tag">${esc(item.type)}</div>
+    <div class="q-text">${esc(item.q)}</div>
+    <div class="opt-grid" id="vrOpts">
+      ${item.opts.map((o, i) => `<button class="opt-btn" onclick="pickVr(${i}, this)">${String.fromCharCode(65+i)}. ${esc(o)}</button>`).join('')}
+    </div>
+    <div class="fb" id="vrFb"></div>
+    <div style="margin-top:12px;">
+      <button class="btn btn-primary" id="vrNext" style="display:none;" onclick="nextVr()">${vrIdx < vrQuestions.length - 1 ? 'Next Question →' : 'Finish Sprint 🏆'}</button>
+    </div>
+  `;
+  startVrClock();
+}
+
+function pickVr(i, btn) {
+  const item = vrQuestions[vrIdx];
+  const fb = document.getElementById('vrFb');
+  if (i === item.ans) {
+    vrAnswered = true;
+    clearInterval(vrTimer);
+    btn.classList.add('ok');
+    document.querySelectorAll('#vrOpts .opt-btn').forEach(b => b.disabled = true);
+    vrStars++;
+    document.getElementById('vrMeta').textContent = `Question ${vrIdx + 1} / ${vrQuestions.length} · ⭐ ${vrStars}`;
+    fb.className = 'fb show good';
+    fb.innerHTML = `<strong>🌟 Star Unlocked!</strong> ${esc(item.why)}`;
+    speak('Great match! ' + item.why);
+    document.getElementById('vrNext').style.display = 'inline-flex';
+  } else {
+    btn.classList.add('hint');
+    fb.className = 'fb show clue';
+    fb.innerHTML = `<strong>💡 Bridge Check:</strong> Think about the exact rule in the question and try another option!`;
+  }
+}
+
+function nextVr() {
+  if (vrIdx < vrQuestions.length - 1) {
+    vrIdx++;
+    renderVr();
+  } else {
+    clearInterval(vrTimer);
+    document.getElementById('vrBox').innerHTML = `
+      <h3 style="margin-top:0;color:var(--pink-dark);">🏆 VR Sprint Complete!</h3>
+      <p>You cleared all <strong>${vrQuestions.length}</strong> questions with zero blanks at the <strong>${vrPace}s</strong> pace!</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="vrIdx=0;vrStars=0;renderVr()">Play Again</button>
+        <button class="btn btn-gold" onclick="generateGeminiVR()">✨ Generate Brand-New AI Set</button>
+      </div>
+    `;
+    speak('Awesome focus, Caroline! You finished the VR sprint with zero blanks!');
+  }
+}
+
+async function generateGeminiVR() {
+  if (!apiKey) {
+    openModal();
+    return;
+  }
+  document.getElementById('vrBox').innerHTML = `<p style="text-align:center;font-weight:700;color:var(--pink-deep);">✨ Creating 6 fresh, sunny Year 4–5 EduTest VR questions...</p>`;
+  try {
+    const prompt = `Create 6 fresh Australian Year 4-5 scholarship Verbal Reasoning questions (2 Analogy Bridge, 2 Word-Class adjective/noun traps, 1 Sunny Syllogism, 1 Letter Coding +1 or -1).
+Tone: 100% sunny, cheerful, school/music/art/nature themes only (zero spooky/dark themes).
+Return STRICT valid JSON array ONLY (no markdown fences) with items: {"type":"...","q":"...","opts":["...","...","...","..."],"ans":0,"why":"..."}`;
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }] })
+    });
+    const data = await res.json();
+    let txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    txt = txt.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+    const parsed = JSON.parse(txt);
+    if (Array.isArray(parsed) && parsed.length >= 4) {
+      vrQuestions = parsed;
+      vrIdx = 0; vrStars = 0;
+      renderVr();
+      return;
+    }
+  } catch (e) {
+    alert('Could not fetch AI questions right now (' + e.message + '). Continuing with built-in set!');
+  }
+  renderVr();
+}
+
+// ========== TAB 2: SPELLING & IRREGULAR VERBS ==========
+const SPELL_ALL = [
+  { word: 'received', syl: 're-ceived (i before e, except after c!)', kind: 'word', sentence: 'Caroline _____ a warm round of applause after her violin duet.' },
+  { word: 'immediately', syl: 'im-me-di-ate-ly (keep the silent e!)', kind: 'word', sentence: 'Oliver _____ offered to share his piano music book.' },
+  { word: 'unfortunate', syl: 'un-for-tu-nate', kind: 'word', sentence: 'Missing the first page was an _____ surprise, yet they solved it calmly.' },
+  { word: 'historic', syl: 'his-tor-ic', kind: 'word', sentence: 'Our class visited a bright _____ hall filled with wooden grand pianos.' },
+  { word: 'migrated', syl: 'mi-gra-ted', kind: 'word', sentence: 'Golden butterflies _____ across the sunny valley every spring.' },
+  { word: 'ancient', syl: 'an-cient', kind: 'word', sentence: 'The art teacher showed us an _____ blue pottery vase.' },
+  { word: 'delicious', syl: 'de-li-cious (d-e-l-i-c-i-o-u-s)', kind: 'word', sentence: 'After the concert, everyone shared _____ strawberry cupcakes.' },
+  { word: 'mysterious', syl: 'mys-te-ri-ous (keep the i and u)', kind: 'word', sentence: 'A _____ sparkly note appeared inside the sunny art cupboard.' },
+  { word: 'floor', syl: 'floor (double o = ground; flour = baking)', kind: 'word', sentence: 'The missing music page floated gently onto the wooden _____.' },
+  { word: 'tissue', syl: 'tis-sue', kind: 'word', sentence: 'She wiped the blue paint drop neatly with a clean _____.' },
+  { word: 'worried', syl: 'wor-ried (adjective describing a look)', kind: 'word', sentence: 'Her friend noticed her _____ glance and smiled encouragingly.' },
+  { word: 'corner', syl: 'cor-ner (remember the r!)', kind: 'word', sentence: 'Please glue the sticker firmly onto the top _____ of the poster.' },
+  { word: 'shot', syl: 'shot (past tense of shoot — no -ed!)', kind: 'verb', sentence: 'A bright beam of sunlight _____ across the stage curtains.' },
+  { word: 'stuck', syl: 'stuck (past tense of stick — no -ed!)', kind: 'verb', sentence: 'We _____ the gold star neatly onto the cover of our project.' },
+  { word: 'stood', syl: 'stood (past tense of stand — no -ed!)', kind: 'verb', sentence: 'The whole orchestra _____ up together and bowed with big smiles.' },
+  { word: 'gave', syl: 'gave (past tense of give — no -ed!)', kind: 'verb', sentence: 'Our coach _____ every team member a thoughtful tip.' },
+  { word: 'sank', syl: 'sank (past tense of sink — no -ed!)', kind: 'verb', sentence: 'Her heart _____ for a second before she spotted the sheet music.' }
+];
+
+let spPool = SPELL_ALL.slice();
+let spIdx = 0;
+let spClean = 0;
+let spTried = false;
+let spLog = [];
+
+function setSpellPool(mode) {
+  document.getElementById('spAll').classList.toggle('on', mode === 'all');
+  document.getElementById('spWords').classList.toggle('on', mode === 'word');
+  document.getElementById('spVerbs').classList.toggle('on', mode === 'verb');
+  spPool = mode === 'all' ? SPELL_ALL.slice() : SPELL_ALL.filter(x => x.kind === mode);
+  spIdx = 0; spClean = 0; spLog = [];
+  renderSpell();
+}
+
+function renderSpell() {
+  const item = spPool[spIdx];
+  spTried = false;
+  document.getElementById('spMeta').textContent = `Word ${spIdx + 1} / ${spPool.length} · ⭐ ${spClean}`;
+  document.getElementById('spTag').innerHTML = `<span class="q-tag">${item.kind === 'verb' ? 'Irregular Past Verb' : 'High-Frequency Spelling'}</span>`;
+  document.getElementById('spSentence').textContent = item.sentence;
+  const inp = document.getElementById('spInput');
+  inp.value = '';
+  inp.focus();
+  document.getElementById('spFb').className = 'fb';
+  document.getElementById('spFb').innerHTML = '';
+  document.getElementById('spNext').style.display = 'none';
+}
+
+function speakWord(withSent) {
+  const item = spPool[spIdx];
+  speak(withSent ? item.sentence.replace('_____', item.word) : item.word, withSent ? 0.92 : 0.84);
+}
+function showSyl() {
+  const item = spPool[spIdx];
+  const fb = document.getElementById('spFb');
+  fb.className = 'fb show clue';
+  fb.innerHTML = `<strong>💡 Syllable Clue:</strong> <code>${item.syl}</code>`;
+}
+function checkSpell() {
+  const item = spPool[spIdx];
+  const ans = document.getElementById('spInput').value.trim().toLowerCase();
+  if (!ans) return;
+  const fb = document.getElementById('spFb');
+  if (ans === item.word.toLowerCase()) {
+    if (!spTried) { spClean++; spLog.push(`✅ ${item.word}`); }
+    document.getElementById('spMeta').textContent = `Word ${spIdx + 1} / ${spPool.length} · ⭐ ${spClean}`;
+    fb.className = 'fb show good';
+    fb.innerHTML = `<strong>🌟 Wonderful!</strong> <code>${item.word}</code> (${item.syl})`;
+    speak(item.word);
+    document.getElementById('spNext').style.display = 'inline-flex';
+  } else {
+    if (!spTried) { spLog.push(`📝 ${item.word} (typed: ${ans})`); spTried = true; }
+    fb.className = 'fb show clue';
+    fb.innerHTML = `
+      <div><strong>Correct spelling:</strong> <code>${item.word}</code> · <strong>${item.syl}</strong></div>
+      <div style="margin-top:8px;font-size:13px;font-weight:700;">Type <code>${item.word}</code> smoothly 3 times to unlock Next Word:</div>
+      <div class="copy3">
+        <input type="text" class="c3" placeholder="1st time" oninput="checkC3()" autocomplete="off" spellcheck="false" />
+        <input type="text" class="c3" placeholder="2nd time" oninput="checkC3()" autocomplete="off" spellcheck="false" />
+        <input type="text" class="c3" placeholder="3rd time" oninput="checkC3()" autocomplete="off" spellcheck="false" />
+      </div>
+    `;
+  }
+}
+function checkC3() {
+  const item = spPool[spIdx];
+  const ins = Array.from(document.querySelectorAll('.c3'));
+  if (ins.length === 3 && ins.every(i => i.value.trim().toLowerCase() === item.word.toLowerCase())) {
+    document.getElementById('spNext').style.display = 'inline-flex';
+    speak(item.word);
+  }
+}
+function nextSpell() {
+  if (spIdx < spPool.length - 1) {
+    spIdx++;
+    renderSpell();
+    speakWord(false);
+  } else {
+    const fb = document.getElementById('spFb');
+    fb.className = 'fb show good';
+    fb.innerHTML = `<strong>🏆 All Done!</strong> Clean first-try spellings: <strong>${spClean} / ${spPool.length}</strong>. Tap "Copy Session Report" below!`;
+    document.getElementById('spNext').style.display = 'none';
+  }
+}
+function copyReport() {
+  const date = new Date().toISOString().slice(0,10);
+  const txt = `Caroline Dictation Log (${date}) — Clean: ${spClean}/${spPool.length}\n` + spLog.join('\n');
+  navigator.clipboard?.writeText(txt).then(() => alert('Sunny report copied!')).catch(() => alert(txt));
+}
+
+// Init
+updateApiBtn();
+renderVr();
+renderSpell();
+</script>
+</body>
+</html>
