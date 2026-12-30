@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>墨尔本博物馆 · 科学与自然随行闯关 (2026-12-30)</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #0f766e;
+      --accent-soft: #ccfbf1;
+      --accent2: #4f46e5;
+      --accent2-soft: #e0e7ff;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --bad: #b91c1c;
+      --bad-bg: #fee2e2;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 14px 12px 36px;
+    }
+    .wrap { max-width: 680px; margin: 0 auto; }
+    .hero {
+      background: linear-gradient(135deg, #0f766e 0%, #1d4ed8 100%);
+      color: #fff;
+      border-radius: 20px;
+      padding: 18px 18px 16px;
+      box-shadow: 0 10px 26px rgba(15, 118, 110, 0.18);
+      margin-bottom: 14px;
+    }
+    .hero h1 { margin: 0 0 6px; font-size: 20px; line-height: 1.3; }
+    .hero p { margin: 0; font-size: 13px; opacity: 0.92; }
+    .kid-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .kid-btn {
+      border: 2px solid var(--border);
+      background: var(--card);
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-family: inherit;
+    }
+    .kid-btn .name { font-size: 16px; font-weight: 800; display: block; color: var(--text); }
+    .kid-btn .sub { font-size: 12px; color: var(--muted); display: block; margin-top: 2px; }
+    .kid-btn.active-c {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 4px 14px rgba(15, 118, 110, 0.16);
+    }
+    .kid-btn.active-w {
+      border-color: var(--accent2);
+      background: var(--accent2-soft);
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.16);
+    }
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .dots { display: flex; gap: 6px; align-items: center; }
+    .dot {
+      width: 24px; height: 24px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700;
+      border: 1.5px solid var(--border); background: #f8fafc; color: var(--muted);
+      cursor: pointer;
+    }
+    .dot.cur { border-color: var(--accent); background: var(--accent); color: #fff; }
+    .dot.cur-w { border-color: var(--accent2); background: var(--accent2); color: #fff; }
+    .dot.ok { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
+    .dot.bad { border-color: var(--bad); background: var(--bad-bg); color: var(--bad); }
+    .score-pill {
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+      white-space: nowrap;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+    .stage {
+      width: 100%;
+      height: 155px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .stage svg { width: 100%; height: 100%; display: block; }
+    .stage-badge {
+      position: absolute;
+      top: 10px; left: 10px;
+      background: rgba(15, 23, 42, 0.72);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+    }
+    .sfx-chip {
+      position: absolute;
+      bottom: 10px; right: 10px;
+      border: none;
+      background: rgba(255, 255, 255, 0.92);
+      color: #0f172a;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      font-family: inherit;
+    }
+    .sfx-chip:active { transform: scale(0.95); }
+    .body { padding: 16px; }
+    .scene {
+      font-size: 12.5px;
+      color: var(--muted);
+      background: #f8fafc;
+      border-left: 3px solid var(--accent);
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+    .scene.w-mode { border-left-color: var(--accent2); }
+    .q-title { font-size: 16.5px; font-weight: 800; margin: 0 0 10px; color: #0f172a; }
+    .voice-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .v-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .v-btn:active { transform: scale(0.96); }
+    .v-btn.primary { background: #ecfeff; border-color: #67e8f9; color: #0e7490; }
+    .opts { display: grid; gap: 9px; }
+    .opt {
+      width: 100%;
+      text-align: left;
+      padding: 12px 13px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.14s ease;
+      font-family: inherit;
+      line-height: 1.45;
+    }
+    .opt:hover { background: #f8fafc; }
+    .opt.right { border-color: var(--ok); background: var(--ok-bg); color: #14532d; }
+    .opt.wrong { border-color: var(--bad); background: var(--bad-bg); color: #7f1d1d; }
+    .feedback {
+      margin-top: 14px;
+      padding: 12px 13px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      display: none;
+      line-height: 1.6;
+    }
+    .feedback.show { display: block; }
+    .feedback.ok { background: #f0fdf4; border: 1px solid #86efac; color: #14532d; }
+    .feedback.bad { background: #fef2f2; border: 1px solid #fca5a5; color: #7f1d1d; }
+    .bonus {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px dashed #94a3b8;
+      color: #1e293b;
+      font-size: 13px;
+    }
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 16px;
+      gap: 10px;
+    }
+    .nav-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .nav-btn.ghost { background: #e2e8f0; color: #334155; }
+    .nav-btn.next { background: var(--accent); color: #fff; flex: 1; }
+    .nav-btn.next.w-mode { background: var(--accent2); }
+    .summary {
+      display: none;
+      text-align: center;
+      padding: 24px 16px;
+    }
+    .summary.show { display: block; }
+    .summary .big { font-size: 46px; margin-bottom: 6px; }
+    .summary h2 { margin: 4px 0 8px; font-size: 20px; }
+    .summary p { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
+    .footer-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <h1>🦖 墨尔本博物馆 · 科学与自然随行闯关</h1>
+      <p>2026-12-30 第一阶段专属题 · 全部取材自刚才逛过的三个展厅（点按钮有音效和双语语音！）</p>
+    </div>
+
+    <div class="kid-switch">
+      <button id="btnC" class="kid-btn active-c" onclick="switchKid('caroline')">
+        <span class="name">👧 Caroline 闯关版</span>
+        <span class="sub">自然生物 · 科学理由 · 今昔对比 (6题)</span>
+      </button>
+      <button id="btnW" class="kid-btn" onclick="switchKid('william')">
+        <span class="name">👦 William 进阶版</span>
+        <span class="sub">演化推理 · 物理史料 · 科学实证 (6题)</span>
+      </button>
+    </div>
+
+    <div class="status-bar">
+      <div class="dots" id="dots"></div>
+      <div class="score-pill" id="scorePill">⭐ 0 / 60 分</div>
+    </div>
+
+    <div class="card" id="quizCard">
+      <div class="stage" id="stage">
+        <span class="stage-badge" id="stageBadge"></span>
+        <div id="svgBox" style="width:100%;height:100%;"></div>
+        <button class="sfx-chip" id="sfxBtn" onclick="triggerSfx()">🔊 听现场音效</button>
+      </div>
+      <div class="body">
+        <div class="scene" id="sceneBox"></div>
+        <h2 class="q-title" id="qTitle"></h2>
+        <div class="voice-row">
+          <button class="v-btn primary" onclick="speakCurrent('zh')">🗣️ 读中文题目</button>
+          <button class="v-btn" id="enVoiceBtn" onclick="speakCurrent('en')">🇬🇧 听英文展板原句</button>
+          <button class="v-btn" onclick="stopSpeak()">⏹ 静音</button>
+        </div>
+        <div class="opts" id="optsBox"></div>
+        <div class="feedback" id="feedbackBox"></div>
+        <div class="nav">
+          <button class="nav-btn ghost" id="prevBtn" onclick="move(-1)">← 上一题</button>
+          <button class="nav-btn next" id="nextBtn" onclick="move(1)">下一题 →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card summary" id="summaryCard">
+      <div class="big" id="sumEmoji">🏆</div>
+      <h2 id="sumTitle"></h2>
+      <p id="sumText"></p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button class="nav-btn ghost" onclick="restartCurrent()">↻ 再玩一次</button>
+        <button class="nav-btn next" id="switchOtherBtn" onclick="switchOtherKid()">切换到另一位小朋友 →</button>
+      </div>
+    </div>
+
+    <div class="footer-note">☕ 喝咖啡吃甜点随行版 · Melbourne Museum Science & Nature Quiz</div>
+  </div>
+
+  <script>
+    // ---------- Web Audio API Offline Sound Effects ----------
+    let audioCtx = null;
+    function getCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+    function tone(ctx, type, f1, f2, t, d, v = 0.16) {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type; o.frequency.setValueAtTime(f1, t);
+      if (f2 !== f1) o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + d);
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.exponentialRampToValueAtTime(v, t + Math.min(0.04, d * 0.25));
+      g.gain.exponentialRampToValueAtTime(0.001, t + d);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t); o.stop(t + d + 0.02);
+    }
+    function noise(ctx, t, d, f, v, q = 1.6) {
+      const sz = Math.floor(ctx.sampleRate * d), b = ctx.createBuffer(1, sz, ctx.sampleRate);
+      const ch = b.getChannelData(0);
+      for (let i = 0; i < sz; i++) ch[i] = Math.random() * 2 - 1;
+      const s = ctx.createBufferSource(); s.buffer = b;
+      const fl = ctx.createBiquadFilter(); fl.type = 'bandpass'; fl.frequency.value = f; fl.Q.value = q;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, t + d);
+      s.connect(fl); fl.connect(g); g.connect(ctx.destination);
+      s.start(t); s.stop(t + d);
+    }
+    function playSfx(kind) {
+      const ctx = getCtx(); if (!ctx) return;
+      const now = ctx.currentTime;
+      if (kind === 'forest') {
+        noise(ctx, now, 0.9, 950, 0.05, 0.6);
+        tone(ctx, 'sine', 2100, 3100, now + 0.06, 0.13, 0.12);
+        tone(ctx, 'sine', 2900, 2200, now + 0.22, 0.12, 0.10);
+        tone(ctx, 'sine', 2400, 3500, now + 0.45, 0.16, 0.12);
+      } else if (kind === 'soil') {
+        [0, 0.14, 0.28].forEach(d => tone(ctx, 'triangle', 180, 120, now + d, 0.1, 0.15));
+        [523, 659, 784].forEach((f, i) => tone(ctx, 'sine', f, f, now + 0.4 + i * 0.1, 0.24, 0.11));
+      } else if (kind === 'bee') {
+        tone(ctx, 'sawtooth', 190, 220, now, 0.45, 0.07);
+        tone(ctx, 'sine', 784, 1046, now + 0.48, 0.18, 0.11);
+      } else if (kind === 'history') {
+        // Old tram bell ding-ding!
+        tone(ctx, 'sine', 1320, 1300, now, 0.35, 0.16);
+        tone(ctx, 'sine', 1320, 1300, now + 0.32, 0.42, 0.16);
+      } else if (kind === 'radio') {
+        // Vintage radio static tuning -> melody
+        noise(ctx, now, 0.38, 1600, 0.09, 2.0);
+        [392, 494, 587, 784].forEach((f, i) => tone(ctx, 'triangle', f, f, now + 0.42 + i * 0.11, 0.22, 0.13));
+      } else if (kind === 'horse') {
+        [0, 0.11, 0.22, 0.46, 0.57, 0.68].forEach((d, idx) => noise(ctx, now + d, 0.045, idx % 3 === 2 ? 750 : 1150, 0.2, 3));
+      } else if (kind === 'xmas') {
+        [659, 659, 659, 659, 659, 659, 659, 784, 523, 587, 659].forEach((f, i) => {
+          const times = [0, 0.14, 0.28, 0.5, 0.64, 0.78, 1.0, 1.14, 1.28, 1.42, 1.56];
+          tone(ctx, 'triangle', f, f, now + times[i], 0.12, 0.12);
+        });
+      } else if (kind === 'win') {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(ctx, 'triangle', f, f, now + i * 0.08, 0.26, 0.16));
+      } else if (kind === 'oops') {
+        tone(ctx, 'sine', 330, 210, now, 0.22, 0.13);
+      }
+    }
+
+    function speak(text, lang) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = lang;
+      u.rate = lang.startsWith('zh') ? 1.0 : 0.94;
+      const voices = window.speechSynthesis.getVoices();
+      const m = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(lang.slice(0, 2).toLowerCase()));
+      if (m) u.voice = m;
+      window.speechSynthesis.speak(u);
+    }
+    function stopSpeak() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    // ---------- Custom SVG Artworks ----------
+    const SVGS = {
+      rainforest: `<svg viewBox="0 0 360 155" preserveAspectRatio="xMidYMid slice">
+        <defs><linearGradient id="rf" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#065f46"/><stop offset="100%" stop-color="#047857"/></linearGradient></defs>
+        <rect width="360" height="155" fill="url(#rf)"/>
+        <path d="M18 135 Q120 75 340 105" stroke="#78350f" stroke-width="14" fill="none" stroke-linecap="round"/>
+        <ellipse cx="82" cy="52" rx="46" ry="22" fill="#10b981" transform="rotate(-15 82 52)"/>
+        <ellipse cx="278" cy="48" rx="52" ry="24" fill="#34d399" transform="rotate(14 278 48)"/>
+        <!-- Green Tree Python draped on branch -->
+        <path d="M125 98 Q145 58 175 88 Q205 118 228 84 Q244 64 256 80" stroke="#84cc16" stroke-width="13" fill="none" stroke-linecap="round"/>
+        <circle cx="258" cy="80" r="8" fill="#a3e635"/><circle cx="261" cy="78" r="2.2" fill="#0f172a"/>
+        <!-- Giant Leaf Insect -->
+        <ellipse cx="102" cy="112" rx="22" ry="12" fill="#4ade80" stroke="#dcfce7" stroke-width="1.5"/>
+        <line x1="84" y1="112" x2="120" y2="112" stroke="#166534" stroke-width="1.5"/>
+      </svg>`,
+      soil: `<svg viewBox="0 0 360 155" preserveAspectRatio="xMidYMid slice">
+        <defs><linearGradient id="sl" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#15803d"/><stop offset="28%" stop-color="#78350f"/><stop offset="100%" stop-color="#451a03"/></linearGradient></defs>
+        <rect width="360" height="155" fill="url(#sl)"/>
+        <path d="M180 42 L180 12 M180 28 L164 16 M180 26 L196 14" stroke="#86efac" stroke-width="4" stroke-linecap="round"/>
+        <!-- Roots & Fungi -->
+        <path d="M180 42 Q165 76 140 102 M180 42 Q196 80 222 108 M180 42 Q180 92 172 132" stroke="#fde68a" stroke-width="3" fill="none"/>
+        <!-- Mushroom / Fungi -->
+        <rect x="76" y="88" width="12" height="24" rx="4" fill="#fef3c7"/>
+        <path d="M58 90 Q82 62 106 90 Z" fill="#f97316"/>
+        <!-- Cute Worm / Mini-beast -->
+        <path d="M236 122 Q256 108 274 122 T312 118" stroke="#fda4af" stroke-width="10" fill="none" stroke-linecap="round"/>
+        <!-- Microbes -->
+        <circle cx="128" cy="126" r="6" fill="#38bdf8" opacity="0.85"/><circle cx="144" cy="118" r="4" fill="#c084fc" opacity="0.85"/>
+      </svg>`,
+      stripes: `<svg viewBox="0 0 360 155" preserveAspectRatio="xMidYMid slice">
+        <defs><linearGradient id="st" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e3a8a"/><stop offset="100%" stop-color="#0e7490"/></linearGradient></defs>
+        <rect width="360" height="155" fill="url(#st)"/>
+        <!-- Blue Banded Bee -->
+        <ellipse cx="135" cy="78" rx="34" ry="22" fill="#0f172a"/>
+        <rect x="115" y="57" width="8" height="42" rx="4" fill="#38bdf8"/>
+        <rect x="131" y="56" width="8" height="44" rx="4" fill="#38bdf8"/>
+        <rect x="147" y="58" width="8" height="40" rx="4" fill="#38bdf8"/>
+        <ellipse cx="128" cy="48" rx="18" ry="11" fill="#e0f2fe" opacity="0.7" transform="rotate(-20 128 48)"/>
+        <circle cx="166" cy="74" r="12" fill="#0f172a"/><circle cx="170" cy="71" r="2.8" fill="#fff"/>
+        <!-- Striped Tail -->
+        <path d="M235 126 Q268 74 316 96" stroke="#f8fafc" stroke-width="16" fill="none" stroke-linecap="round"/>
+        <path d="M235 126 Q268 74 316 96" stroke="#0f172a" stroke-width="16" stroke-dasharray="10 10" fill="none"/>
+      </svg>`,
+      littlelon: `<svg viewBox="0 0 360 155" preserveAspectRatio="xMidYMid slice">
+        <defs><linearGradient id="ll" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#92400e"/><stop offset="100%" stop-color="#451a03"/></linearGradient></defs>
+        <rect width="360" height="155" fill="url(#ll)"/>
+        <!-- 1860s Cottage -->
+        <rect x="44" y="64" width="130" height="76" fill="#d97706" stroke="#fef3c7" stroke-width="2"/>
+        <polygon points="34,64 109,22 184,64" fill="#7c2d12" stroke="#fef3c7" stroke-width="2"/>
+        <rect x="66" y="88" width="24" height="24" fill="#fef3c7"/>
+        <rect x="116" y="86" width="32" height="54" fill="#78350f"/>
+        <!-- Brick Dunny -->
+        <rect x="234" y="74" width="62" height="66" fill="#b91c1c" stroke="#fed7aa" stroke-width="2"/>
+        <polygon points="228,74 265,52 302,74" fill="#7f1d1d"/>
+        <rect x="252" y="92" width="26" height="48" fill="#451a03"/>
+        <circle cx="272" cy="116" r="2.5" fill="#fde68a"/>
+      </svg>`,
+      radio: `<svg viewBox="0 0 360 155" preserveAspectRatio="xMidYMid slice">
+        <defs><linearGradient id="rd" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#312e81"/><stop offset="100%" stop-color="#701a75"/></linearGradient></defs>
+        <rect width="360" height="155" fill="url(#rd)"/>
+        <!-- Radio waves -->
+        <path d="M275 44 Q295 66 275 88 M292 32 Q318 66 292 100" stroke="#38bdf8" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <!-- Bakelite Radio -->
+        <rect x="86" y="42" width="174" height="90" rx="18" fill="#7c2d12" stroke="#fdba74" stroke-width="3"/>
+        <rect x="104" y="58" width="76" height="56" rx="8" fill="#fef3c7"/>
+        <line x1="112" y1="70" x2="172" y2="70" stroke="#92400e" stroke-width="3"/>
+        <line x1="112" y1="84" x2="172" y2="84" stroke="#92400e" stroke-width="3"/>
+        <line x1="112" y1="98" x2="172" y2="98" stroke="#92400e" stroke-width="3"/>
+        <circle cx="218" cy="74" r="14" fill="#fbbf24" stroke="#451a03" stroke-width="2"/>
+        <circle cx="218" cy="106" r="10" fill="#fbbf24" stroke="#451a03" stroke-width="2"/>
+      </svg>`,
+      bourke: `<svg viewBox="0 0 360 155" preserveAspectRatio="xMidYMid slice">
+        <defs><linearGradient id="bk" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#334155"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs>
+        <rect width="360" height="155" fill="url(#bk)"/>
+        <!-- Vintage Street & Tram -->
+        <rect x="26" y="34" width="84" height="106" fill="#475569"/>
+        <rect x="248" y="40" width="86" height="100" fill="#475569"/>
+        <!-- Giant Santa on wall -->
+        <circle cx="68" cy="68" r="14" fill="#fee2e2"/>
+        <polygon points="54,58 68,36 82,58" fill="#ef4444"/>
+        <rect x="52" y="82" width="32" height="28" rx="6" fill="#ef4444"/>
+        <!-- Cable/Vintage Tram -->
+        <rect x="130" y="74" width="100" height="54" rx="10" fill="#15803d" stroke="#fde047" stroke-width="3"/>
+        <rect x="142" y="84" width="22" height="18" rx="3" fill="#fef9c3"/>
+        <rect x="170" y="84" width="22" height="18" rx="3" fill="#fef9c3"/>
+        <rect x="198" y="84" width="22" height="18" rx="3" fill="#fef9c3"/>
+      </svg>`,
+      pharlap: `<svg viewBox="0 0 360 155" preserveAspectRatio="xMidYMid slice">
+        <defs><linearGradient id="pl" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7f1d1d"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs>
+        <rect width="360" height="155" fill="url(#pl)"/>
+        <!-- Big Red Horse Silhouette -->
+        <ellipse cx="168" cy="88" rx="46" ry="22" fill="#dc2626" stroke="#fde68a" stroke-width="2.5"/>
+        <path d="M202 74 L226 42 L244 52 L222 84 Z" fill="#dc2626" stroke="#fde68a" stroke-width="2.5"/>
+        <line x1="138" y1="106" x2="124" y2="140" stroke="#fde68a" stroke-width="6" stroke-linecap="round"/>
+        <line x1="158" y1="108" x2="162" y2="140" stroke="#fde68a" stroke-width="6" stroke-linecap="round"/>
+        <line x1="196" y1="104" x2="212" y2="138" stroke="#fde68a" stroke-width="6" stroke-linecap="round"/>
+        <!-- Giant Heart Emblem -->
+        <path d="M292 66 C292 54 274 52 274 66 C274 78 292 90 292 90 C292 90 310 78 310 66 C310 52 292 54 292 66 Z" fill="#fecaca"/>
+        <text x="275" y="108" fill="#fef3c7" font-size="11" font-weight="bold">6.35 kg</text>
+      </svg>`,
+      caecilian: `<svg viewBox="0 0 360 155" preserveAspectRatio="xMidYMid slice">
+        <defs><linearGradient id="cc" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f766e"/><stop offset="100%" stop-color="#1e1b4b"/></linearGradient></defs>
+        <rect width="360" height="155" fill="url(#cc)"/>
+        <!-- Ringed Caecilian -->
+        <path d="M54 102 Q115 44 180 96 T304 82" stroke="#38bdf8" stroke-width="18" fill="none" stroke-linecap="round"/>
+        <path d="M54 102 Q115 44 180 96 T304 82" stroke="#e0f2fe" stroke-width="18" stroke-dasharray="4 12" fill="none"/>
+        <circle cx="306" cy="82" r="4" fill="#0f172a"/>
+        <text x="16" y="140" fill="#bae6fd" font-size="12" font-weight="bold">Ringed Caecilian · 无腿两栖动物</text>
+      </svg>`
+    };
+
+    // ---------- Tailored Science & Nature Question Sets (Strictly Visited Galleries!) ----------
+    const DATA = {
+      caroline: [
+        {
+          badge: '🐍 Our Wondrous Planet · 雨林伪装',
+          svg: SVGS.rainforest,
+          sfx: 'forest',
+          sfxLabel: '🔊 听雨林鸟鸣',
+          scene: '刚才在热带雨林区，你和哥哥一眼就在展板上找出了绿树蟒（Green Tree Python）和巨型叶䗛（Giant Leaf Insect）！',
+          q: '为什么绿树蟒和巨型叶䗛都长得像绿叶子？',
+          enQuote: 'Leaf-like skin helps Green Tree Pythons blend in. Shh... I am a leaf!',
+          opts: [
+            '为了伪装躲避天敌，安全地隐藏在树枝和树叶中（Camouflage）',
+            '因为雨林里每天只下绿色的雨',
+            '为了让天敌远远就一眼发现它们',
+            '因为它们只吃绿色糖果'
+          ],
+          ans: 0,
+          explain: '太准了！雨林里植被茂密，动物演化出像树叶、树皮一样的颜色和形状，就能完美保护自己。',
+          bonus: '🗣️ 轻英语彩蛋：点“听英文”跟读一句，注意 -ing 和 -ed 的区别：The python is hiding in the leaves, and yesterday it blended into a branch!'
+        },
+        {
+          badge: '🌱 Our Wondrous Planet · SOIL 地下迷宫',
+          svg: SVGS.soil,
+          sfx: 'soil',
+          sfxLabel: '🔊 听地下微观音效',
+          scene: '钻过岩石裂缝进入地下泥土世界，展板说土壤是“地球上物种最丰富的栖息地”！',
+          q: '是哪“四大地下工程师”共同打造了神奇的土壤世界？',
+          enQuote: 'Soil is the most species-rich habitat on Earth: microbes, fungi, plants, and mini-beasts!',
+          opts: [
+            '三角龙、蓝鲸、赛马、圣诞老人',
+            '微生物（Microbes）、真菌（Fungi）、植物（Plants）、微型小虫（Mini-beasts）',
+            '石头、塑料瓶、砖块、玻璃',
+            '只有大蚯蚓一种动物'
+          ],
+          ans: 1,
+          explain: '满分记忆！这四位小工程师每天在泥土下面分解落叶、制造养分，让大树和森林长起来！',
+          bonus: '📖 双语词卡：点上方按钮再听一遍这 4 个科学英文词——microbes, fungi, plants, mini-beasts！'
+        },
+        {
+          badge: '🐝 生命之树触摸桌 · Stripes 条纹',
+          svg: SVGS.stripes,
+          sfx: 'bee',
+          sfxLabel: '🔊 听蓝带蜂嗡嗡声',
+          scene: '刚才在生命之树互动触摸桌，你们点开了 Stripes（条纹），看到了蓝带蜂、环尾狐猴、条纹青蛙等动物！',
+          q: '动物身上的条纹（Stripes）是“全能工具”，下面哪一项【不是】条纹的真正作用？',
+          enQuote: 'Whether it is for camouflage, warning predators, attracting mates or repelling insects, stripes do it all.',
+          opts: [
+            '伪装躲避天敌，或者警告天敌“别惹我”',
+            '吸引伴侣，或者辨认彼此是谁',
+            '帮助赶走烦人的蚊虫，甚至调节体温',
+            '用来在黑夜里给手机无线充电'
+          ],
+          ans: 3,
+          explain: '哈哈哈答对啦！大自然里同一种“条纹”图案，在不同动物身上居然有伪装、警告、社交、控温这么多不同用途！',
+          bonus: '🔍 对比小问题：你最喜欢触摸桌上哪一只带条纹的动物？为什么？'
+        },
+        {
+          badge: '🚽 The Melbourne Story · Little Lon 1860s',
+          svg: SVGS.littlelon,
+          sfx: 'history',
+          sfxLabel: '🔊 听老电车铃声',
+          scene: '本馆你们最爱的 1860 年代老街区！你们在后院找到了红砖室外旱厕（Dunny），还发现 1:1 复原的床铺超级小！',
+          q: '为什么 1860 年代老小屋的床铺看起来这么小，而且那时墨尔本被戏称为 "Marvellous Smellbourne"？',
+          enQuote: 'In the 1860s, people had no modern sewers, so the Nightman came down the back lane to empty the dunny.',
+          opts: [
+            '因为以前的小屋只住着小矮人',
+            '160 年前营养和医疗不如今天导致平均身高较矮；而且当时没有下水道，全靠夜香工半夜从后巷换桶！',
+            '因为当时人们都喜欢站着睡觉',
+            '因为那张床其实是给小猫做的'
+          ],
+          ans: 1,
+          explain: '历史与科学双满分！短短 160 年，营养、医疗和城市排污系统的进步，彻底改变了人类的身高和生活卫生。',
+          bonus: '🎤 角色代入开口说（练习过去时）：如果我穿越回 Little Lon，我会觉得……因为……（试试用英语说一句：If I lived in Little Lon, I would miss... because...）'
+        },
+        {
+          badge: '📻 The Melbourne Story · 老式电木收音机',
+          svg: SVGS.radio,
+          sfx: 'radio',
+          sfxLabel: '🔊 听老收音机调台',
+          scene: '你们刚才特别喜欢拧老式电木收音机（Bakelite Radio）的旋钮调台听广播！',
+          q: '科学家为什么选用“电木（Bakelite）”来做老式收音机外壳，而不用普通铁皮？',
+          enQuote: 'Bakelite was a clever early plastic because it resists heat and stops electricity from shocking you.',
+          opts: [
+            '因为电木能绝缘防触电，而且耐高温、不容易烫手和起火',
+            '因为用铁皮就完全听不见音乐',
+            '因为电木像海绵一样软',
+            '因为电木是用树叶粘起来的'
+          ],
+          ans: 0,
+          explain: '科学小侦探！老收音机里面的电子管通电后会发烫，电木既隔电又耐热，保护了听广播的人！',
+          bonus: '💡 科学表达小窍门：以后回答“为什么”的科学题，记得用 because 把理由说完整哦！'
+        },
+        {
+          badge: '🎄 1950s 老照片 & 墨尔本人口柱',
+          svg: SVGS.bourke,
+          sfx: 'xmas',
+          sfxLabel: '🔊 听圣诞彩蛋叮当',
+          scene: '你们在 1950s Bourke Street 老照片里火眼金睛找出了巨型圣诞老人，还看到了关键年份柱！',
+          q: '1980 年墨尔本人口是 2,787,400（约 279 万），如今已超过 500 万。这 40 多年大约增长了多少？',
+          enQuote: 'In 1980, Melbourne had about 2.79 million people. Today, more than 5 million people live here!',
+          opts: [
+            '只多了 1 万人',
+            '增长了超过 220 万人——差不多快翻倍了！',
+            '减少了一半',
+            '刚好翻了 10 倍'
+          ],
+          ans: 1,
+          explain: '数学小能手稳稳拿捏！从约 279 万涨到 500 多万，差不多翻了一倍，墨尔本成长得真快！',
+          bonus: '🎅 彩蛋回忆：还记得 1950s 老照片里，那个巨型圣诞老人挂在哪块招牌旁边吗？（DUNKLINGS 左侧大钟下方！）'
+        }
+      ],
+      william: [
+        {
+          badge: '🧬 Family Features · 演化生物学推理',
+          svg: SVGS.caecilian,
+          sfx: 'soil',
+          sfxLabel: '🔊 听自然探索音效',
+          scene: '在生命之树触摸桌，你看到了长得像蚯蚓或小蛇的无腿两栖动物——环纹蚓螈（Ringed Caecilian）。',
+          q: '环纹蚓螈（两栖动物）和蛇（爬行动物）都细长无腿，但它们并不是近亲。这说明了什么科学现象？',
+          enQuote: 'Do you see common features shared by close relatives, or similar traits evolved for the same lifestyle?',
+          opts: [
+            '它们其实是同一种动物，只是换了个英文名字',
+            '趋同演化：为了适应相似的钻洞与生存方式，不同物种独立演化出了相似外形',
+            '蚓螈小时候有四条腿，长大后退化成了蛇',
+            '这是展馆互动屏幕分类出错了'
+          ],
+          ans: 1,
+          explain: '非常精准！展板原话正是 "similar traits evolved for the same lifestyle"。科学分类不能只看表面像不像，要看演化谱系（Family Tree）。',
+          bonus: '🧠 延伸思考：海豚像鱼却是哺乳动物，也是同一个道理——趋同演化（Convergent Evolution）！'
+        },
+        {
+          badge: '🐎 Phar Lap 破案 · 科学实证 vs 主观推断',
+          svg: SVGS.pharlap,
+          sfx: 'horse',
+          sfxLabel: '🔊 听传奇赛马蹄声',
+          scene: '你和妹妹已经先一步打卡了大红马 Phar Lap！它心脏重 6.35 公斤，1932 年突逝，后来科学化验毛发检出高浓度砷（Arsenic）。',
+          q: '从严谨的科学证据角度看，哪一句属于“可验证的客观事实（Objective Fact）”，而非主观推断？',
+          enQuote: 'Scientific hair analysis detected high levels of arsenic, though how Phar Lap ingested it remains debated.',
+          opts: [
+            '“肯定是嫉妒它的美国赌徒蓄意下毒害死了 Phar Lap！”',
+            '“科学检测在 Phar Lap 的毛发样本中测出了高浓度的砷元素。”',
+            '“要是它留在澳洲，它一定能再多赢 50 场大赛。”',
+            '“大红马是世界上最勇敢、最可爱的动物。”'
+          ],
+          ans: 1,
+          explain: '漂亮！把“可验证的检测数据（Objective Fact）”与“尚未定论的动机推测（Claim/Opinion）”分开，是中学科学和英语辩论里最核心的思维。',
+          bonus: '🏛️ 趣味冷知识：大红马的皮毛标本在墨尔本、6.35kg 心脏在堪培拉、骨架在新西兰！'
+        },
+        {
+          badge: '⚡ 电木收音机 & 1880s 缆车 · 物理原理',
+          svg: SVGS.radio,
+          sfx: 'radio',
+          sfxLabel: '🔊 听复古收音机调台',
+          scene: '在 The Melbourne Story，你亲手拧了电木收音机（Bakelite Radio），还观察了 1880 年代的墨尔本缆车（Cable Tram）。',
+          q: '关于这两项复古科技背后的物理原理，哪一项表述完全科学准确？',
+          enQuote: 'Bakelite acts as an electrical insulator that resists heat, while cable trams gripped a moving underground steel cable.',
+          opts: [
+            '电木是电绝缘体（insulator）且耐高温，防止电路漏电烫伤；缆车靠前节 Dummy 夹紧地下钢缆传递远方蒸汽机动力',
+            '电木是超强导体，用来增强电流；缆车靠马匹藏在地下拉动',
+            '电木遇热会自动融化降温；1880s 缆车靠车顶太阳能板驱动',
+            '两者都没有涉及任何能量传递或材料特性'
+          ],
+          ans: 0,
+          explain: '硬核物理过关！导体（conductor）负责导电，绝缘体（insulator）负责安全隔离；蒸汽机房 → 钢缆 → 牵引车则是经典的机械能传递。',
+          bonus: '🎬 关联彩蛋：旁边的 Magic Lantern（魔术幻灯机）用锯齿遮光板实现淡入淡出，也是巧妙的光学控制！'
+        },
+        {
+          badge: '🏛️ Little Lon 1860s · 考古与史料推理',
+          svg: SVGS.littlelon,
+          sfx: 'history',
+          sfxLabel: '🔊 听 1880s 老街铃声',
+          scene: '本馆最爱区域 Little Lon！展板明确写着：小屋布局和日用品主要依靠考古证据（Archaeological evidence）还原。',
+          q: '历史学家研究 1860 年代平民区时，为什么不能只看当时的报纸或官方文件，而必须依靠考古实物？',
+          enQuote: 'Because few written records survive about ordinary working-class families, archaeologists rely on physical artefacts.',
+          opts: [
+            '因为 1860 年代的墨尔本还没有印刷术和报纸',
+            '因为底层平民日常生活极少留下文字记载，且官方记录可能带有偏见；陶片、地基、旱厕遗迹能还原真实细节',
+            '因为博物馆规定不能引用任何文字资料',
+            '因为地下挖出来的瓷器比文字更值钱'
+          ],
+          ans: 1,
+          explain: '顶级史料思维！文字记录、1950s 老照片、二战后方展板和地下考古实物各有视角和局限，交叉比对才最接近真相。',
+          bonus: '💬 现实观察：你刚才敏锐发现 1:1 床铺很小，这就是通过“实物证据”反推过去营养、身高和居住条件的典型思路！'
+        },
+        {
+          badge: '🔤 展板科学词听写挑战 · Spelling',
+          svg: SVGS.rainforest,
+          sfx: 'forest',
+          sfxLabel: '🔊 听雨林环境音',
+          scene: '今天在 Rainforest、SOIL 和 Little Lon 展板上真实出现过的几个高频英文学术词！',
+          q: '点上方“🇬🇧 听英文”听这个词的读音（意为“伪装 / 保护色”），哪个拼写 100% 正确？',
+          enQuote: 'Camouflage. C, A, M, O, U, F, L, A, G, E. Camouflage helps animals blend into the foliage.',
+          opts: [
+            'camoflage',
+            'camouflage',
+            'camoufalge',
+            'camoufladge'
+          ],
+          ans: 1,
+          explain: '稳稳拿下！cam-ou-flage 源自法语，最容易漏掉中间的字母 u！',
+          bonus: '✍️ 顺手记下今天展板另外 3 个进阶词：foliage（枝叶）、archaeological（考古学的）、insulator（绝缘体）。'
+        },
+        {
+          badge: '🎙️ Rainforest · "Fit in or stand out?"',
+          svg: SVGS.stripes,
+          sfx: 'bee',
+          sfxLabel: '🔊 听自然交响声',
+          scene: '雨林昆虫展板提出了经典进化命题："Fit in or stand out?"（平时靠伪装隐藏，求偶时像彩虹锹甲一样鲜艳引人注目）。',
+          q: '如果用一句带 which 嵌入式从句（Embedded clause）的英文学术句总结这个生存策略，哪句最地道？',
+          enQuote: 'In rainforests, insects rely on camouflage, which protects them from predators, yet bright colours help them attract mates.',
+          opts: [
+            'Animals hide and also some animals are bright colors.',
+            'In rainforests, insects rely on camouflage, which protects them from predators, yet bright colours help them attract mates.',
+            'Rainbow beetles which is bright never hiding.',
+            'Because camouflage, so stand out is always bad.'
+          ],
+          ans: 1,
+          explain: 'Year 7 学术句型满分！用 ", which protects them from predators," 这种嵌入式从句，一下子把句子的逻辑密度和专业感拉满！',
+          bonus: '🎤 咖啡桌 30 秒微辩论：在自然界，你觉得 "Fit in（融入隐藏）" 还是 "Stand out（脱颖而出）" 更重要？用今天看到的 2 个动物说服妈妈！'
+        }
+      ]
+    };
+
+    const state = {
+      kid: 'caroline',
+      idx: { caroline: 0, william: 0 },
+      answers: { caroline: {}, william: {} }
+    };
+
+    function switchKid(kid) {
+      stopSpeak();
+      state.kid = kid;
+      document.getElementById('btnC').className = 'kid-btn' + (kid === 'caroline' ? ' active-c' : '');
+      document.getElementById('btnW').className = 'kid-btn' + (kid === 'william' ? ' active-w' : '');
+      document.getElementById('summaryCard').classList.remove('show');
+      document.getElementById('quizCard').style.display = 'block';
+      render();
+    }
+
+    function switchOtherKid() {
+      switchKid(state.kid === 'caroline' ? 'william' : 'caroline');
+    }
+
+    function restartCurrent() {
+      state.idx[state.kid] = 0;
+      state.answers[state.kid] = {};
+      document.getElementById('summaryCard').classList.remove('show');
+      document.getElementById('quizCard').style.display = 'block';
+      render();
+    }
+
+    function getScore(kid) {
+      const list = DATA[kid];
+      let s = 0;
+      list.forEach((item, i) => {
+        if (state.answers[kid][i] === item.ans) s += 10;
+      });
+      return s;
+    }
+
+    function render() {
+      const kid = state.kid;
+      const list = DATA[kid];
+      const i = state.idx[kid];
+      const item = list[i];
+      const picked = state.answers[kid][i];
+      const isW = kid === 'william';
+
+      // Dots
+      const dots = document.getElementById('dots');
+      dots.innerHTML = '';
+      list.forEach((q, idx) => {
+        const d = document.createElement('span');
+        let cls = 'dot';
+        const ans = state.answers[kid][idx];
+        if (idx === i) cls += isW ? ' cur-w' : ' cur';
+        else if (ans !== undefined) cls += (ans === q.ans ? ' ok' : ' bad');
+        d.className = cls;
+        d.textContent = idx + 1;
+        d.onclick = () => { stopSpeak(); state.idx[kid] = idx; render(); };
+        dots.appendChild(d);
+      });
+
+      document.getElementById('scorePill').textContent = `⭐ ${getScore(kid)} / ${list.length * 10} 分`;
+      document.getElementById('stageBadge').textContent = item.badge;
+      document.getElementById('svgBox').innerHTML = item.svg;
+      document.getElementById('sfxBtn').textContent = item.sfxLabel;
+
+      const sceneBox = document.getElementById('sceneBox');
+      sceneBox.textContent = item.scene;
+      sceneBox.className = 'scene' + (isW ? ' w-mode' : '');
+
+      document.getElementById('qTitle').textContent = `第 ${i + 1} 题：${item.q}`;
+      document.getElementById('enVoiceBtn').textContent = isW && i === 4 ? '🇬🇧 听听写词发音' : '🇬🇧 听英文展板原句';
+
+      const optsBox = document.getElementById('optsBox');
+      optsBox.innerHTML = '';
+      item.opts.forEach((text, oi) => {
+        const b = document.createElement('button');
+        b.className = 'opt';
+        b.textContent = `${String.fromCharCode(65 + oi)}. ${text}`;
+        if (picked !== undefined) {
+          if (oi === item.ans) b.classList.add('right');
+          else if (oi === picked) b.classList.add('wrong');
+        }
+        b.onclick = () => {
+          if (state.answers[kid][i] !== undefined) return;
+          state.answers[kid][i] = oi;
+          playSfx(oi === item.ans ? 'win' : 'oops');
+          render();
+        };
+        optsBox.appendChild(b);
+      });
+
+      const fb = document.getElementById('feedbackBox');
+      if (picked !== undefined) {
+        const ok = picked === item.ans;
+        fb.className = `feedback show ${ok ? 'ok' : 'bad'}`;
+        fb.innerHTML = `<div><strong>${ok ? '🎉 答对啦 +10 分！' : '💡 差一点点！正确答案是 ' + String.fromCharCode(65 + item.ans) + '：'}</strong>${item.explain}</div><div class="bonus">${item.bonus}</div>`;
+      } else {
+        fb.className = 'feedback';
+        fb.innerHTML = '';
+      }
+
+      document.getElementById('prevBtn').style.visibility = i === 0 ? 'hidden' : 'visible';
+      const nextBtn = document.getElementById('nextBtn');
+      nextBtn.className = 'nav-btn next' + (isW ? ' w-mode' : '');
+      nextBtn.textContent = i === list.length - 1 ? '🏆 看本轮成绩单' : '下一题 →';
+    }
+
+    function move(delta) {
+      stopSpeak();
+      const kid = state.kid;
+      const list = DATA[kid];
+      const next = state.idx[kid] + delta;
+      if (next < 0) return;
+      if (next >= list.length) {
+        showSummary();
+        return;
+      }
+      state.idx[kid] = next;
+      render();
+    }
+
+    function showSummary() {
+      const kid = state.kid;
+      const sc = getScore(kid);
+      const name = kid === 'caroline' ? 'Caroline' : 'William';
+      playSfx('win');
+      document.getElementById('quizCard').style.display = 'none';
+      const card = document.getElementById('summaryCard');
+      card.classList.add('show');
+      document.getElementById('sumEmoji').textContent = sc >= 50 ? '🏆' : '🌟';
+      document.getElementById('sumTitle').textContent = `${name} 拿到 ${sc} / 60 分！`;
+      document.getElementById('sumText').textContent =
+        kid === 'caroline'
+          ? '超级棒的自然观察家！刚才在雨林、地下土壤、条纹触摸桌和 Little Lon 的发现全都记牢啦！'
+          : '超赞的科学史料侦探！趋同演化、客观证据、物理绝缘体和考古推理全都经得起考验！';
+      const sw = document.getElementById('switchOtherBtn');
+      sw.textContent = kid === 'caroline' ? '轮到 👦 William 挑战 →' : '轮到 👧 Caroline 闯关 →';
+      sw.className = 'nav-btn next' + (kid === 'caroline' ? ' w-mode' : '');
+    }
+
+    function triggerSfx() {
+      playSfx(DATA[state.kid][state.idx[state.kid]].sfx);
+    }
+
+    function speakCurrent(lang) {
+      const item = DATA[state.kid][state.idx[state.kid]];
+      if (lang === 'zh') speak(item.scene + ' ' + item.q, 'zh-CN');
+      else speak(item.enQuote, 'en-AU');
+    }
+
+    render();
+  </script>
+</body>
+</html>
