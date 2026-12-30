@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>墨尔本博物馆 · 科学记忆闯关升级版 (12+4题)</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #0f766e;
+      --accent-soft: #ccfbf1;
+      --accent2: #4f46e5;
+      --accent2-soft: #e0e7ff;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --bad: #b91c1c;
+      --bad-bg: #fee2e2;
+      --gold-bg: #fef3c7;
+      --gold-text: #92400e;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 12px 12px 40px;
+    }
+    .wrap { max-width: 680px; margin: 0 auto; }
+    .hero {
+      background: linear-gradient(135deg, #0f766e 0%, #1d4ed8 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 15px 16px;
+      box-shadow: 0 8px 22px rgba(15, 118, 110, 0.18);
+      margin-bottom: 10px;
+    }
+    .hero h1 { margin: 0 0 4px; font-size: 19px; line-height: 1.3; }
+    .hero p { margin: 0; font-size: 12.5px; opacity: 0.92; }
+
+    .voice-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: #fffbeb; border: 2px solid #f59e0b; border-radius: 14px;
+      padding: 10px 12px; margin-bottom: 10px;
+    }
+    .voice-banner.on { background: #ecfdf5; border-color: #10b981; }
+    .vb-text { font-size: 12px; color: #1e293b; line-height: 1.4; }
+    .vb-text strong { display: block; font-size: 13.5px; }
+    .vb-btn {
+      white-space: nowrap; border: none; border-radius: 999px; padding: 9px 14px;
+      font-size: 13px; font-weight: 800; cursor: pointer; background: #f59e0b; color: #fff; font-family: inherit;
+    }
+    .voice-banner.on .vb-btn { background: #059669; }
+
+    .kid-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+    .kid-btn {
+      border: 2px solid var(--border); background: var(--card); border-radius: 14px;
+      padding: 10px 8px; text-align: center; cursor: pointer; font-family: inherit;
+    }
+    .kid-btn .name { font-size: 15.5px; font-weight: 800; display: block; color: var(--text); }
+    .kid-btn .sub { font-size: 11.5px; color: var(--muted); display: block; margin-top: 2px; }
+    .kid-btn.active-c { border-color: var(--accent); background: var(--accent-soft); }
+    .kid-btn.active-w { border-color: var(--accent2); background: var(--accent2-soft); }
+
+    .stage-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 9px 12px; margin-bottom: 10px; font-size: 12.5px;
+    }
+    .stage-pill {
+      font-weight: 800; padding: 3px 10px; border-radius: 999px;
+      background: #e0f2fe; color: #0369a1;
+    }
+    .stage-pill.s2 { background: #ede9fe; color: #5b21b6; }
+    .stage-pill.s3 { background: #dcfce7; color: #166534; }
+    .stage-pill.s4 { background: #fef3c7; color: #92400e; }
+    .progress-wrap { width: 100%; height: 7px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-top: 6px; }
+    .progress-fill { height: 100%; background: var(--accent); transition: width 0.25s ease; }
+    .progress-fill.w-mode { background: var(--accent2); }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      overflow: hidden; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+    .stage { width: 100%; height: 145px; position: relative; overflow: hidden; }
+    .stage svg { width: 100%; height: 100%; display: block; }
+    .stage-badge {
+      position: absolute; top: 10px; left: 10px; background: rgba(15, 23, 42, 0.75);
+      color: #fff; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    }
+    .sfx-chip {
+      position: absolute; bottom: 10px; right: 10px; border: none; background: rgba(255, 255, 255, 0.94);
+      color: #0f172a; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px;
+      cursor: pointer; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22); font-family: inherit;
+    }
+    .body { padding: 14px 15px 16px; }
+    .scene {
+      font-size: 12.5px; color: var(--muted); background: #f8fafc;
+      border-left: 3px solid var(--accent); padding: 7px 10px; border-radius: 6px; margin-bottom: 10px;
+    }
+    .scene.w-mode { border-left-color: var(--accent2); }
+    .q-title { font-size: 16px; font-weight: 800; margin: 0 0 10px; color: #0f172a; }
+    .voice-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 6px; }
+    .v-btn {
+      border: 1.5px solid var(--border); background: #f8fafc; color: var(--text);
+      font-size: 12.5px; font-weight: 700; padding: 6px 11px; border-radius: 999px; cursor: pointer; font-family: inherit;
+    }
+    .v-btn.primary { background: #0f766e; border-color: #0f766e; color: #fff; }
+    .v-btn.en { background: #eef2ff; border-color: #a5b4fc; color: #3730a3; }
+    .voice-status { font-size: 11.5px; color: var(--muted); margin-bottom: 11px; min-height: 16px; }
+
+    .opts { display: grid; gap: 8px; }
+    .opt {
+      width: 100%; text-align: left; padding: 11px 13px; border-radius: 12px;
+      border: 1.5px solid var(--border); background: #fff; font-size: 14px; font-weight: 600;
+      color: var(--text); cursor: pointer; font-family: inherit; line-height: 1.45;
+    }
+    .opt.right { border-color: var(--ok); background: var(--ok-bg); color: #14532d; }
+    .opt.wrong { border-color: var(--bad); background: var(--bad-bg); color: #7f1d1d; }
+
+    .feedback { margin-top: 12px; padding: 11px 13px; border-radius: 12px; font-size: 13.5px; display: none; line-height: 1.6; }
+    .feedback.show { display: block; }
+    .feedback.ok { background: #f0fdf4; border: 1px solid #86efac; color: #14532d; }
+    .feedback.bad { background: #fef2f2; border: 1px solid #fca5a5; color: #7f1d1d; }
+    .takeaway {
+      margin-top: 8px; padding: 8px 10px; border-radius: 8px;
+      background: #fffbeb; border: 1px solid #fde68a; color: #78350f; font-size: 13px; font-weight: 700;
+    }
+
+    .nav { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; gap: 10px; }
+    .nav-btn {
+      border: none; border-radius: 12px; padding: 11px 15px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit;
+    }
+    .nav-btn.ghost { background: #e2e8f0; color: #334155; }
+    .nav-btn.next { background: var(--accent); color: #fff; flex: 1; }
+    .nav-btn.next.w-mode { background: var(--accent2); }
+    .nav-btn.gold { background: #d97706; color: #fff; flex: 1; }
+
+    .summary { display: none; padding: 20px 16px; text-align: center; }
+    .summary.show { display: block; }
+    .summary .big { font-size: 44px; margin-bottom: 4px; }
+    .summary h2 { margin: 4px 0 6px; font-size: 20px; }
+    .summary p { color: var(--muted); font-size: 13.5px; margin: 0 0 14px; }
+    .action-grid { display: grid; gap: 9px; margin-top: 12px; }
+    .review-list {
+      text-align: left; margin-top: 14px; display: none;
+      border-top: 1px solid var(--border); padding-top: 12px;
+    }
+    .review-list.show { display: block; }
+    .rev-item {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 11px; margin-bottom: 8px; font-size: 13px;
+    }
+    .rev-item strong { color: #0f172a; display: block; margin-bottom: 2px; }
+    .footer-note { text-align: center; font-size: 11.5px; color: var(--muted); margin-top: 14px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <h1>🦖 墨尔本博物馆 · 科学记忆闯关升级版</h1>
+      <p>热身简单 → 科学探秘 → 换角度回顾（12 主线题 + 4 隐藏加试题，帮孩子把今天看到的科学知识牢牢记住！）</p>
+    </div>
+
+    <div class="voice-banner" id="voiceBanner">
+      <div class="vb-text">
+        <strong id="vbTitle">🔇 自动读题尚未开启（点一次解锁声音）</strong>
+        <span id="vbSub">开启后每题自动朗读题目、选项与“科学记忆金句”</span>
+      </div>
+      <button class="vb-btn" id="vbBtn" onclick="toggleAutoVoice()">🔊 开启自动读题</button>
+    </div>
+
+    <div class="kid-switch">
+      <button id="btnC" class="kid-btn active-c" onclick="switchKid('caroline')">
+        <span class="name">👧 Caroline 闯关版</span>
+        <span class="sub">3大关卡 12题 + 4道隐藏加试</span>
+      </button>
+      <button id="btnW" class="kid-btn" onclick="switchKid('william')">
+        <span class="name">👦 William 进阶版</span>
+        <span class="sub">3大关卡 12题 + 4道隐藏加试</span>
+      </button>
+    </div>
+
+    <div class="stage-bar">
+      <span class="stage-pill" id="stagePill">🌟 第一关：轻松热身</span>
+      <span id="qCounter" style="font-weight:700;">第 1 / 12 题</span>
+      <span id="scorePill" style="font-weight:800;color:#92400e;background:#fef3c7;padding:3px 9px;border-radius:999px;">⭐ 0 分</span>
+      <div class="progress-wrap"><div class="progress-fill" id="progressFill" style="width:8%"></div></div>
+    </div>
+
+    <div class="card" id="quizCard">
+      <div class="stage">
+        <span class="stage-badge" id="stageBadge"></span>
+        <div id="svgBox" style="width:100%;height:100%;"></div>
+        <button class="sfx-chip" id="sfxBtn" onclick="triggerSfx()">🔊 听现场音效</button>
+      </div>
+      <div class="body">
+        <div class="scene" id="sceneBox"></div>
+        <h2 class="q-title" id="qTitle"></h2>
+        <div class="voice-row">
+          <button class="v-btn primary" onclick="readFullQuestion()">🔊 朗读题目 + 选项</button>
+          <button class="v-btn en" onclick="readEnglish()">🇬🇧 听英文关键词</button>
+          <button class="v-btn" onclick="stopSpeak()">⏹ 暂停</button>
+        </div>
+        <div class="voice-status" id="voiceStatus">小提示：选完答案后，记得听一听底部的“💡 记住一句话”哦！</div>
+        <div class="opts" id="optsBox"></div>
+        <div class="feedback" id="feedbackBox"></div>
+        <div class="nav">
+          <button class="nav-btn ghost" id="prevBtn" onclick="move(-1)">← 上一题</button>
+          <button class="nav-btn next" id="nextBtn" onclick="move(1)">下一题 →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card summary" id="summaryCard">
+      <div class="big" id="sumEmoji">🏆</div>
+      <h2 id="sumTitle"></h2>
+      <p id="sumText"></p>
+      <div class="action-grid" id="summaryActions"></div>
+      <div class="review-list" id="reviewList"></div>
+    </div>
+
+    <div class="footer-note">✨ 做完 12 题可立刻解锁 4 道隐藏回顾加试题 + 科学记忆卡片总表</div>
+  </div>
+
+  <script>
+    // ---------- Web Audio Offline SFX ----------
+    let audioCtx = null;
+    function getCtx() {
+      if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+    function tone(ctx, type, f1, f2, t, d, v = 0.16) {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type; o.frequency.setValueAtTime(f1, t);
+      if (f2 !== f1) o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + d);
+      g.gain.setValueAtTime(0.001, t); g.gain.exponentialRampToValueAtTime(v, t + Math.min(0.04, d * 0.25));
+      g.gain.exponentialRampToValueAtTime(0.001, t + d);
+      o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + d + 0.02);
+    }
+    function noise(ctx, t, d, f, v, q = 1.6) {
+      const sz = Math.floor(ctx.sampleRate * d), b = ctx.createBuffer(1, sz, ctx.sampleRate);
+      const ch = b.getChannelData(0); for (let i = 0; i < sz; i++) ch[i] = Math.random() * 2 - 1;
+      const s = ctx.createBufferSource(); s.buffer = b;
+      const fl = ctx.createBiquadFilter(); fl.type = 'bandpass'; fl.frequency.value = f; fl.Q.value = q;
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, t + d);
+      s.connect(fl); fl.connect(g); g.connect(ctx.destination); s.start(t); s.stop(t + d);
+    }
+    function playSfx(kind) {
+      const ctx = getCtx(); if (!ctx) return; const now = ctx.currentTime;
+      if (kind === 'dino') {
+        tone(ctx, 'sawtooth', 130, 52, now, 0.85, 0.22);
+        noise(ctx, now + 0.05, 0.55, 260, 0.16, 0.8);
+      } else if (kind === 'forest') {
+        noise(ctx, now, 0.8, 950, 0.05, 0.6);
+        tone(ctx, 'sine', 2100, 3100, now + 0.06, 0.13, 0.12);
+        tone(ctx, 'sine', 2900, 2200, now + 0.22, 0.12, 0.1);
+        tone(ctx, 'sine', 2400, 3500, now + 0.42, 0.16, 0.12);
+      } else if (kind === 'soil') {
+        [0, 0.14, 0.28].forEach(d => tone(ctx, 'triangle', 180, 120, now + d, 0.1, 0.15));
+        [523, 659, 784].forEach((f, i) => tone(ctx, 'sine', f, f, now + 0.38 + i * 0.1, 0.22, 0.11));
+      } else if (kind === 'bee') {
+        tone(ctx, 'sawtooth', 190, 220, now, 0.42, 0.07);
+        tone(ctx, 'sine', 784, 1046, now + 0.44, 0.18, 0.11);
+      } else if (kind === 'history') {
+        tone(ctx, 'sine', 1320, 1300, now, 0.32, 0.16);
+        tone(ctx, 'sine', 1320, 1300, now + 0.3, 0.38, 0.16);
+      } else if (kind === 'radio') {
+        noise(ctx, now, 0.35, 1600, 0.08, 2);
+        [392, 494, 587, 784].forEach((f, i) => tone(ctx, 'triangle', f, f, now + 0.38 + i * 0.1, 0.2, 0.13));
+      } else if (kind === 'horse') {
+        [0, 0.11, 0.22, 0.46, 0.57, 0.68].forEach((d, idx) => noise(ctx, now + d, 0.045, idx % 3 === 2 ? 750 : 1150, 0.2, 3));
+      } else if (kind === 'xmas') {
+        [659, 659, 659, 784, 523, 587, 659].forEach((f, i) => tone(ctx, 'triangle', f, f, now + i * 0.13, 0.12, 0.12));
+      } else if (kind === 'win') {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(ctx, 'triangle', f, f, now + i * 0.08, 0.25, 0.16));
+      } else if (kind === 'oops') {
+        tone(ctx, 'sine', 330, 210, now, 0.22, 0.13);
+      }
+    }
+
+    // ---------- Mobile-Safe Speech Engine ----------
+    let autoVoice = false;
+    let cachedVoices = [];
+    function loadVoices() { if ('speechSynthesis' in window) cachedVoices = window.speechSynthesis.getVoices() || []; }
+    loadVoices();
+    if ('speechSynthesis' in window && window.speechSynthesis.onvoiceschanged !== undefined) window.speechSynthesis.onvoiceschanged = loadVoices;
+
+    function setVoiceStatus(msg) { const el = document.getElementById('voiceStatus'); if (el) el.textContent = msg; }
+    function speakSync(text, lang) {
+      if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+        setVoiceStatus('⚠️ 当前内置浏览器不支持朗读，请点右上角用 Safari / Chrome 打开');
+        return;
+      }
+      try {
+        const synth = window.speechSynthesis;
+        if (synth.speaking || synth.pending) synth.cancel();
+        if (synth.paused) synth.resume();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = lang; u.volume = 1; u.rate = lang.startsWith('zh') ? 0.98 : 0.92;
+        if (cachedVoices.length === 0) loadVoices();
+        const prefix = lang.slice(0, 2).toLowerCase();
+        const localMatch = cachedVoices.find(v => v.localService && v.lang && v.lang.toLowerCase().startsWith(prefix));
+        if (localMatch) u.voice = localMatch;
+        u.onstart = () => setVoiceStatus(lang.startsWith('zh') ? '🔊 正在大声朗读中...' : '🔊 Speaking English...');
+        u.onend = () => setVoiceStatus('✅ 朗读完成');
+        u.onerror = () => setVoiceStatus('⚠️ 如没听见声音，请检查手机静音键是否打开');
+        synth.speak(u);
+      } catch (e) {}
+    }
+    function stopSpeak() { if ('speechSynthesis' in window) try { window.speechSynthesis.cancel(); } catch (e) {} setVoiceStatus('⏹ 已暂停朗读'); }
+    function toggleAutoVoice() {
+      autoVoice = !autoVoice;
+      const b = document.getElementById('voiceBanner'), t = document.getElementById('vbTitle'), s = document.getElementById('vbSub'), btn = document.getElementById('vbBtn');
+      if (autoVoice) {
+        b.classList.add('on'); t.textContent = '🔊 自动读题已开启！'; s.textContent = '切题自动念题目和选项，答完自动念记忆金句'; btn.textContent = '🔇 关闭自动读题';
+        readFullQuestion();
+      } else {
+        b.classList.remove('on'); t.textContent = '🔇 自动读题已关闭'; s.textContent = '可随时重新开启，或手动点击朗读按钮'; btn.textContent = '🔊 开启自动读题';
+        stopSpeak();
+      }
+    }
+
+    // ---------- Custom SVG Scenes ----------
+    const SVGS = {
+      dino: `<svg viewBox="0 0 360 145" preserveAspectRatio="xMidYMid slice"><rect width="360" height="145" fill="#1e1b4b"/><circle cx="300" cy="30" r="14" fill="#fde047" opacity="0.75"/><ellipse cx="198" cy="88" rx="54" ry="26" fill="#10b981"/><path d="M244 88 Q286 92 302 106 Q272 112 242 102 Z" fill="#059669"/><rect x="164" y="106" width="14" height="24" rx="6" fill="#047857"/><rect x="214" y="106" width="14" height="24" rx="6" fill="#047857"/><ellipse cx="144" cy="70" rx="22" ry="27" transform="rotate(-16 144 70)" fill="#34d399" stroke="#a7f3d0" stroke-width="2"/><path d="M144 72 Q104 76 92 94 Q112 106 146 96 Z" fill="#10b981"/><path d="M128 68 L88 48 L122 76 Z" fill="#fef9c3"/><path d="M138 64 L110 42 L134 72 Z" fill="#fef08a"/><path d="M104 82 L88 72 L102 90 Z" fill="#fef9c3"/><circle cx="122" cy="81" r="3.5" fill="#0f172a"/></svg>`,
+      rainforest: `<svg viewBox="0 0 360 145" preserveAspectRatio="xMidYMid slice"><rect width="360" height="145" fill="#065f46"/><path d="M18 128 Q120 68 340 98" stroke="#78350f" stroke-width="14" fill="none" stroke-linecap="round"/><ellipse cx="82" cy="48" rx="46" ry="22" fill="#10b981"/><ellipse cx="278" cy="44" rx="52" ry="24" fill="#34d399"/><path d="M125 92 Q145 52 175 82 Q205 112 228 78 Q244 58 256 74" stroke="#84cc16" stroke-width="13" fill="none" stroke-linecap="round"/><circle cx="258" cy="74" r="8" fill="#a3e635"/><circle cx="261" cy="72" r="2.2" fill="#0f172a"/><ellipse cx="102" cy="108" rx="22" ry="11" fill="#4ade80" stroke="#dcfce7" stroke-width="1.5"/></svg>`,
+      soil: `<svg viewBox="0 0 360 145" preserveAspectRatio="xMidYMid slice"><rect width="360" height="38" fill="#15803d"/><rect y="38" width="360" height="107" fill="#5c280b"/><path d="M180 38 L180 10 M180 24 L164 14 M180 22 L196 12" stroke="#86efac" stroke-width="4" stroke-linecap="round"/><path d="M180 38 Q165 72 140 96 M180 38 Q196 76 222 102 M180 38 Q180 86 172 126" stroke="#fde68a" stroke-width="3" fill="none"/><rect x="76" y="82" width="12" height="24" rx="4" fill="#fef3c7"/><path d="M58 84 Q82 56 106 84 Z" fill="#f97316"/><path d="M236 116 Q256 102 274 116 T312 112" stroke="#fda4af" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="128" cy="120" r="6" fill="#38bdf8"/></svg>`,
+      stripes: `<svg viewBox="0 0 360 145" preserveAspectRatio="xMidYMid slice"><rect width="360" height="145" fill="#1e3a8a"/><ellipse cx="135" cy="74" rx="34" ry="22" fill="#0f172a"/><rect x="115" y="53" width="8" height="42" rx="4" fill="#38bdf8"/><rect x="131" y="52" width="8" height="44" rx="4" fill="#38bdf8"/><rect x="147" y="54" width="8" height="40" rx="4" fill="#38bdf8"/><ellipse cx="128" cy="44" rx="18" ry="11" fill="#e0f2fe" opacity="0.7"/><circle cx="166" cy="70" r="12" fill="#0f172a"/><circle cx="170" cy="67" r="2.8" fill="#fff"/><path d="M235 120 Q268 70 316 92" stroke="#f8fafc" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M235 120 Q268 70 316 92" stroke="#0f172a" stroke-width="16" stroke-dasharray="10 10" fill="none"/></svg>`,
+      littlelon: `<svg viewBox="0 0 360 145" preserveAspectRatio="xMidYMid slice"><rect width="360" height="145" fill="#78350f"/><rect x="44" y="58" width="130" height="74" fill="#d97706" stroke="#fef3c7" stroke-width="2"/><polygon points="34,58 109,18 184,58" fill="#7c2d12" stroke="#fef3c7" stroke-width="2"/><rect x="66" y="82" width="24" height="24" fill="#fef3c7"/><rect x="116" y="80" width="32" height="52" fill="#451a03"/><rect x="234" y="68" width="62" height="64" fill="#b91c1c" stroke="#fed7aa" stroke-width="2"/><polygon points="228,68 265,46 302,68" fill="#7f1d1d"/><rect x="252" y="86" width="26" height="46" fill="#451a03"/></svg>`,
+      radio: `<svg viewBox="0 0 360 145" preserveAspectRatio="xMidYMid slice"><rect width="360" height="145" fill="#312e81"/><path d="M275 40 Q295 62 275 84 M292 28 Q318 62 292 96" stroke="#38bdf8" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="86" y="38" width="174" height="86" rx="18" fill="#7c2d12" stroke="#fdba74" stroke-width="3"/><rect x="104" y="54" width="76" height="54" rx="8" fill="#fef3c7"/><line x1="112" y1="66" x2="172" y2="66" stroke="#92400e" stroke-width="3"/><line x1="112" y1="80" x2="172" y2="80" stroke="#92400e" stroke-width="3"/><line x1="112" y1="94" x2="172" y2="94" stroke="#92400e" stroke-width="3"/><circle cx="218" cy="70" r="14" fill="#fbbf24"/><circle cx="218" cy="102" r="10" fill="#fbbf24"/></svg>`,
+      bourke: `<svg viewBox="0 0 360 145" preserveAspectRatio="xMidYMid slice"><rect width="360" height="145" fill="#1e293b"/><rect x="26" y="30" width="84" height="102" fill="#475569"/><rect x="248" y="36" width="86" height="96" fill="#475569"/><circle cx="68" cy="64" r="14" fill="#fee2e2"/><polygon points="54,54 68,32 82,54" fill="#ef4444"/><rect x="52" y="78" width="32" height="28" rx="6" fill="#ef4444"/><rect x="130" y="70" width="100" height="52" rx="10" fill="#15803d" stroke="#fde047" stroke-width="3"/><rect x="142" y="80" width="22" height="18" rx="3" fill="#fef9c3"/><rect x="170" y="80" width="22" height="18" rx="3" fill="#fef9c3"/><rect x="198" y="80" width="22" height="18" rx="3" fill="#fef9c3"/></svg>`,
+      pharlap: `<svg viewBox="0 0 360 145" preserveAspectRatio="xMidYMid slice"><rect width="360" height="145" fill="#7f1d1d"/><ellipse cx="168" cy="84" rx="46" ry="22" fill="#dc2626" stroke="#fde68a" stroke-width="2.5"/><path d="M202 70 L226 38 L244 48 L222 80 Z" fill="#dc2626" stroke="#fde68a" stroke-width="2.5"/><line x1="138" y1="102" x2="124" y2="134" stroke="#fde68a" stroke-width="6" stroke-linecap="round"/><line x1="158" y1="104" x2="162" y2="134" stroke="#fde68a" stroke-width="6" stroke-linecap="round"/><line x1="196" y1="100" x2="212" y2="132" stroke="#fde68a" stroke-width="6" stroke-linecap="round"/><path d="M292 62 C292 50 274 48 274 62 C274 74 292 86 292 86 C292 86 310 74 310 62 C310 48 292 50 292 62 Z" fill="#fecaca"/><text x="275" y="104" fill="#fef3c7" font-size="11" font-weight="bold">6.35 kg</text></svg>`,
+      caecilian: `<svg viewBox="0 0 360 145" preserveAspectRatio="xMidYMid slice"><rect width="360" height="145" fill="#0f766e"/><path d="M54 96 Q115 40 180 90 T304 76" stroke="#38bdf8" stroke-width="18" fill="none" stroke-linecap="round"/><path d="M54 96 Q115 40 180 90 T304 76" stroke="#e0f2fe" stroke-width="18" stroke-dasharray="4 12" fill="none"/><circle cx="306" cy="76" r="4" fill="#0f172a"/><text x="16" y="132" fill="#bae6fd" font-size="12" font-weight="bold">Ringed Caecilian · 无腿两栖动物</text></svg>`,
+      lantern: `<svg viewBox="0 0 360 145" preserveAspectRatio="xMidYMid slice"><rect width="360" height="145" fill="#1e1b4b"/><polygon points="165,72 335,24 335,122" fill="#fef08a" opacity="0.28"/><rect x="52" y="44" width="84" height="58" rx="8" fill="#b45309" stroke="#fde68a" stroke-width="2.5"/><rect x="136" y="56" width="32" height="34" rx="4" fill="#f59e0b"/><circle cx="268" cy="72" r="24" fill="#fde047" opacity="0.7"/><text x="18" y="132" fill="#e0e7ff" font-size="12" font-weight="bold">Magic Lantern · 19世纪魔术幻灯机</text></svg>`
+    };
+
+    // ---------- 12 Main Progressive Questions + 4 Unlockable Bonus Review Questions per Kid ----------
+    const DATA = {
+      caroline: [
+        // Stage 1: Super Easy Warm-up (Q1-Q4)
+        {
+          stage: 1, badge: '🦕 第一关热身 · 三角龙馆', svg: SVGS.dino, sfx: 'dino', sfxLabel: '🔊 听三角龙低吼',
+          scene: '最开始走进那个暗暗的展馆，见到了大明星三角龙 Horridus！',
+          q: '三角龙（Triceratops）脑袋上一共有几只尖尖的角？',
+          enQuote: 'Tri means three! Triceratops has three horns on its giant skull.',
+          opts: ['1 只角', '3 只角', '10 只角', '没有角'],
+          ans: 1,
+          explain: '轻松答对！英文前缀 Tri 就是“三”的意思，Horridus 的头骨高达 98% 是真化石！',
+          takeaway: '💡 记住一句话：Triceratops = 三只角，头骨 98% 是真的，活在 6700 万年前！'
+        },
+        {
+          stage: 1, badge: '🐍 第一关热身 · 热带雨林', svg: SVGS.rainforest, sfx: 'forest', sfxLabel: '🔊 听雨林鸟鸣',
+          scene: '在雨林区，你和哥哥第一时间锁定了绿树蟒和巨型叶䗛（Giant Leaf Insect）！',
+          q: '巨型叶䗛展板上写着“嘘，我是一片叶子！”，它伪装成叶子是为了什么？',
+          enQuote: 'Shh... I am a leaf! Camouflage helps animals hide from predators.',
+          opts: ['躲避天敌保护自己（伪装 Camouflage）', '为了晒黑皮肤', '为了吸引天敌来追它', '因为它想变成大树'],
+          ans: 0,
+          explain: '秒答成功！雨林里全是绿叶，长得像叶子就能让捕食者找不到它。',
+          takeaway: '💡 记住一句话：Camouflage（伪装）让动物和周围植物融为一体，躲避天敌！'
+        },
+        {
+          stage: 1, badge: '🌱 第一关热身 · SOIL 泥土迷宫', svg: SVGS.soil, sfx: 'soil', sfxLabel: '🔊 听地下世界',
+          scene: '你们钻进岩石裂缝，看到了放大版的地下泥土世界！',
+          q: '是哪“四大地下工程师”共同打造了肥沃的土壤？',
+          enQuote: 'Microbes, fungi, plants, and mini-beasts build healthy soil together.',
+          opts: ['恐龙、鲸鱼、大象、老虎', '微生物、真菌、植物、微型小虫', '石头、玻璃、铁钉、塑料', '只有一根蚯蚓'],
+          ans: 1,
+          explain: '太棒了！小小的泥土其实住着地球上最丰富的生物家族！',
+          takeaway: '💡 记住一句话：土壤四大工程师 = 微生物、真菌、植物、微型小虫！'
+        },
+        {
+          stage: 1, badge: '🎄 第一关热身 · 1950s 老照片', svg: SVGS.bourke, sfx: 'xmas', sfxLabel: '🔊 听圣诞叮当',
+          scene: '在墨尔本故事展厅的 1950 年代 Bourke Street 黑白老照片长廊里！',
+          q: '你和哥哥合作寻宝，在老照片楼墙大钟下面找到了什么节日彩蛋？',
+          enQuote: 'We spotted the giant Santa hanging on the building in 1950s Bourke Street!',
+          opts: ['一只大熊猫', '一个巨型圣诞老人', '一架宇宙飞船', '一条恐龙尾巴'],
+          ans: 1,
+          explain: '火眼金睛！就挂在 DUNKLINGS 招牌左侧半空楼墙上，是 1950 年代墨尔本人的圣诞记忆！',
+          takeaway: '💡 记住一句话：老照片就像时光机，记录了 70 年前墨尔本街头的圣诞节！'
+        },
+        // Stage 2: Fun Science Why (Q5-Q8)
+        {
+          stage: 2, badge: '🖐️ 第二关探秘 · 恐龙指纹原理', svg: SVGS.dino, sfx: 'dino', sfxLabel: '🔊 听远古回声',
+          scene: 'Horridus 展板的小展柜里，展出了它左手小指的“恐龙指纹”！',
+          q: '6700 万年前恐龙的皮肤早就消失了，为什么今天我们还能看到它的六边形指纹？',
+          enQuote: 'Its skin pressed into soft mud, leaving a fossil trace even after the skin was gone.',
+          opts: ['皮肤压进软泥里，后来泥土变成石头把花纹定格下来（印痕化石）', '博物馆工作人员拿笔画出来的', '因为恐龙戴了铁手套', '皮肤被冻在冰箱里了'],
+          ans: 0,
+          explain: '科学原理 Get！就像在湿橡皮泥上按个手印，晒干变硬后手印就永远留下了！',
+          takeaway: '💡 记住一句话：皮肤虽然不在了，压在软泥里的纹路变成石头就是“印痕化石”！'
+        },
+        {
+          stage: 2, badge: '🐝 第二关探秘 · 条纹触摸桌', svg: SVGS.stripes, sfx: 'bee', sfxLabel: '🔊 听蓝带蜂嗡嗡',
+          scene: '在生命之树触摸桌，你们点开了 Stripes（条纹），看到了蓝带蜂、环尾狐猴和条纹青蛙！',
+          q: '动物身上的条纹超级多功能，下面哪一项【不是】条纹的作用？',
+          enQuote: 'Stripes help with camouflage, warning predators, attracting mates, and temperature control.',
+          opts: ['伪装或警告天敌别惹我', '吸引伴侣或认出小伙伴', '赶走蚊虫或调节体温', '晚上帮人类照明看书'],
+          ans: 3,
+          explain: '哈哈答对啦！同样的条纹花纹，在不同动物身上居然能帮它们躲藏、警告、交朋友和降温！',
+          takeaway: '💡 记住一句话：动物条纹四大功能 = 伪装、警告、社交找伴侣、驱虫控温！'
+        },
+        {
+          stage: 2, badge: '📻 第二关探秘 · 电木收音机', svg: SVGS.radio, sfx: 'radio', sfxLabel: '🔊 听老收音机调台',
+          scene: '你们特别喜欢动手拧旋钮调台的老式电木收音机（Bakelite Radio）！',
+          q: '为什么老收音机外壳要用“电木（Bakelite）”来做，而不用铁皮？',
+          enQuote: 'Bakelite is an insulator that resists heat and keeps you safe from electric shock.',
+          opts: ['因为电木能绝缘防触电，还耐高温不容易烫手着火', '因为铁皮会吃掉声音', '因为电木像棉花一样软', '因为电木是从树上摘的果子'],
+          ans: 0,
+          explain: '科学小达人！里面的电子管工作时会发烫又带电，电木既隔电又耐热，是最聪明的早期塑料！',
+          takeaway: '💡 记住一句话：电木（Bakelite）= 不导电（绝缘）＋ 耐高温，保护人安全！'
+        },
+        {
+          stage: 2, badge: '🚽 第二关探秘 · Little Lon 1860s', svg: SVGS.littlelon, sfx: 'history', sfxLabel: '🔊 听老街电车铃',
+          scene: '你们最爱钻进去看的 1860 年代老小屋、后院红砖旱厕和超小木床！',
+          q: '为什么 160 年前小屋的床铺看起来这么小，人们还要用室外旱厕（Dunny）？',
+          enQuote: 'Better nutrition, medicine, and modern sewers changed human height and city health.',
+          opts: ['当时营养和医疗不如现在所以平均身高较矮，而且城市还没建下水道', '因为以前只允许小朋友住在屋里', '因为当时人们都站着睡觉', '因为床是缩水洗坏的'],
+          ans: 0,
+          explain: '观察力太强了！因为当时没有下水道，半夜要靠夜香工（Nightman）换桶，城里还被戏称为 Smellbourne！',
+          takeaway: '💡 记住一句话：160 年间营养、医疗和下水道卫生进步，让现代人长得更高更健康！'
+        },
+        // Stage 3: Spaced Review & Apply (Q9-Q12, Gentle Reinforcement!)
+        {
+          stage: 3, badge: '🔁 第三关回顾 · 藏起来还是亮出来', svg: SVGS.rainforest, sfx: 'forest', sfxLabel: '🔊 听雨林声音',
+          scene: '【知识小回顾】刚才学了绿树蟒和叶䗛靠伪装躲天敌，那雨林展板里的彩虹锹甲为什么亮闪闪的？',
+          q: '昆虫平时要躲起来（Fit in），什么时候反而要亮出鲜艳颜色脱颖而出（Stand out）？',
+          enQuote: 'Fit in to hide from predators, or stand out to attract a mate!',
+          opts: ['寻找伴侣、吸引小伙伴注意的时候', '想被小鸟一口吃掉的时候', '冬天冷得发抖的时候', '睡觉做梦的时候'],
+          ans: 0,
+          explain: '记性超好！平时“躲起来保命”，求偶时“亮出来找伴侣”，大自然每招都有道理！',
+          takeaway: '💡 回顾巩固：伪装（Fit in）为了保命，鲜艳（Stand out）为了吸引伴侣或警告天敌！'
+        },
+        {
+          stage: 3, badge: '🔁 第三关回顾 · 土壤小推演', svg: SVGS.soil, sfx: 'soil', sfxLabel: '🔊 听地下回响',
+          scene: '【知识小回顾】还记得土壤里的四大工程师（微生物、真菌、植物、微型小虫）吗？',
+          q: '如果森林泥土里突然没有了微生物和真菌，掉在地上的枯树叶会怎么样？',
+          enQuote: 'Without microbes and fungi, dead leaves could not break down into rich soil.',
+          opts: ['很快变成甜甜的果汁', '很难分解成养分，泥土会变得贫瘠，大树也长不好', '树叶会自动飞回树枝上', '没有任何变化'],
+          ans: 1,
+          explain: '举一反三满分！微生物和真菌是大自然的“清洁工兼厨师”，把枯叶变成新植物的营养！',
+          takeaway: '💡 回顾巩固：没有微生物和真菌分解落叶，森林就没有肥沃的土壤！'
+        },
+        {
+          stage: 3, badge: '🔁 第三关回顾 · 生活中的绝缘体', svg: SVGS.radio, sfx: 'radio', sfxLabel: '🔊 听科学叮咚',
+          scene: '【知识小回顾】刚才从老式电木收音机学到了“绝缘体可以隔电保护人”！',
+          q: '用这个科学知识想想：家里手机充电线外面为什么要包一层橡胶塑料皮？',
+          enQuote: 'Plastic around a wire works like Bakelite—it is an insulator that stops electric shock.',
+          opts: ['和电木一样当“绝缘体”，隔开里面的电流防止人触电', '为了把电线变重', '为了让电流跑得更慢', '只是为了好看没别的作用'],
+          ans: 0,
+          explain: '太会活学活用啦！里面的铜丝导电，外面的塑料皮绝缘，这就是身边的物理科学！',
+          takeaway: '💡 回顾巩固：铜丝导电，电木和塑料皮是绝缘体——安全用电靠它们配合！'
+        },
+        {
+          stage: 3, badge: '🔁 第三关回顾 · 墨尔本成长数感', svg: SVGS.bourke, sfx: 'xmas', sfxLabel: '🔊 听城市铃声',
+          scene: '【知识小回顾】看看关键年份柱（KEY DATES）：1980 年墨尔本约 279 万人，现在超 500 万人；2000 年博物馆开馆！',
+          q: '从 1980 年到现在，墨尔本人口大约增加了多少？',
+          enQuote: 'Melbourne grew from 2.79 million people in 1980 to over 5 million today!',
+          opts: ['只多了 5 千人', '增加了超过 220 万人，差不多快翻了一倍！', '减少了一半', '一直没变过'],
+          ans: 1,
+          explain: '数学和记忆双满分！今天你们走过的这座墨尔本博物馆是在 2000 年开馆的，旁边的皇家展览馆 2004 年成了世界遗产！',
+          takeaway: '💡 回顾巩固：1980 人口 279 万 → 如今超 500 万；2000 博物馆开馆，2004 世遗！'
+        },
+        // Stage 4: Unlockable Bonus Round (Q13-Q16)
+        {
+          stage: 4, badge: '🎁 隐藏加试 1 · 传奇赛马大红马', svg: SVGS.pharlap, sfx: 'horse', sfxLabel: '🔊 听赛马蹄声',
+          scene: '恭喜解锁隐藏加试！你和哥哥在展厅先一步打卡了传奇赛马“大红马” Phar Lap！',
+          q: 'Phar Lap 为什么跑得又快又有耐力？它身体里哪样东西比普通马大了一倍半？',
+          enQuote: 'Phar Lap had a giant heart weighing 6.35 kilograms!',
+          opts: ['它有五条腿', '它的心脏重达 6.35 公斤，比普通马大一倍半！', '它的耳朵像大象一样大', '它的尾巴长达十米'],
+          ans: 1,
+          explain: '超级棒！大心脏每次跳动都能泵出更多血液和氧气，而且它的真皮毛标本就在墨尔本博物馆，心脏保存在堪培拉！',
+          takeaway: '💡 隐藏知识卡：Phar Lap 心脏重 6.35 公斤（在堪培拉），皮毛标本在墨尔本！'
+        },
+        {
+          stage: 4, badge: '🎁 隐藏加试 2 · 1880s 墨尔本缆车', svg: SVGS.bourke, sfx: 'history', sfxLabel: '🔊 听老缆车叮当',
+          scene: '还记得墨尔本故事展厅里的 1880 年代老式缆车（Cable Tram）模型吗？',
+          q: '1880 年代马路上还没有头顶高压电线，那时候的墨尔本缆车是靠什么拉着跑的？',
+          enQuote: 'The front Dummy car gripped a moving underground steel cable pulled by a steam engine!',
+          opts: ['靠前节敞篷车夹住马路地下的钢缆，由远方蒸汽机房拉动', '靠车顶装了风筝借风吹着走', '靠乘客下来一起推着走', '靠地下藏着的十匹马'],
+          ans: 0,
+          explain: '厉害！松开钢缆就能刹车，夹紧钢缆就跟着地下钢缆往前跑，老工程师真聪明！',
+          takeaway: '💡 隐藏知识卡：1880s 缆车 = 地下钢缆 ＋ 远方蒸汽机房牵引！'
+        },
+        {
+          stage: 4, badge: '🎁 隐藏加试 3 · 魔术幻灯机', svg: SVGS.lantern, sfx: 'radio', sfxLabel: '🔊 听魔法光影',
+          scene: '你们在早期影像展区看了 Magic Lantern（魔术幻灯机）的演示视频！',
+          q: '19 世纪还没有电脑剪辑，放映师怎么在黄铜镜头前做出画面“慢慢变暗再换下一张”的效果？',
+          enQuote: 'The lanternist moved a saw-tooth shutter in front of the brass lens to fade images smoothly.',
+          opts: ['用锯齿状遮光板在镜头前慢慢滑过，让光线渐渐变暗', '直接把玻璃片摔碎', '让观众一起闭上眼睛数三秒', '往镜头上泼一杯水'],
+          ans: 0,
+          explain: '太酷了！这就是早期的光学淡入淡出技术，没有电脑也能变出电影般的魔法！',
+          takeaway: '💡 隐藏知识卡：Magic Lantern 用锯齿遮光板控制光线，做出淡入淡出！'
+        },
+        {
+          stage: 4, badge: '🎁 隐藏加试 4 · 终极记忆大通关', svg: SVGS.stripes, sfx: 'win', sfxLabel: '🔊 听通关礼花',
+          scene: '最后一道总复习大题！把今天三个展厅最精华的科学记忆连起来！',
+          q: '下面哪一组“展品与科学知识”的配对【全部正确】？',
+          enQuote: 'You mastered fossils, rainforest camouflage, soil ecosystems, and insulators today!',
+          opts: [
+            '三角龙指纹 = 印痕化石；土壤 = 四大工程师；电木 = 绝缘耐高温',
+            '三角龙 = 会飞的鸟；土壤 = 只有石头；电木 = 超强导体',
+            '绿树蟒 = 住在南极；蓝带蜂 = 没有条纹；大红马 = 机械玩具',
+            '1860s 床很大；1980 人口比现在多；魔术幻灯机用电玩手柄'
+          ],
+          ans: 0,
+          explain: '全套 16 题大满贯通关！Caroline 今天把生物、物理、化石和城市历史全都装进小脑袋里啦！',
+          takeaway: '💡 终极勋章：今天记住了印痕化石、雨林伪装、土壤生态、电木绝缘和城市演变！'
+        }
+      ],
+      william: [
+        // Stage 1: Easy Warm-up (Q1-Q4)
+        {
+          stage: 1, badge: '🦕 第一关热身 · Horridus 数据', svg: SVGS.dino, sfx: 'dino', sfxLabel: '🔊 听三角龙低吼',
+          scene: '第一站三角龙展馆！Horridus 全身骨架约 85% 完整，是世界顶级的三角龙化石。',
+          q: '展板数据显示，Horridus 的哪一个部位完整度高达惊人的 98%？',
+          enQuote: 'Horridus has an 85 percent complete skeleton and a 98 percent complete skull.',
+          opts: ['尾巴尖', '头骨（Skull）', '只有一颗牙齿', '左后腿'],
+          ans: 1,
+          explain: '轻松热身！头骨 98% 完整，而且展板还提示可以从二楼阳台俯瞰它背上的骨化肌腱（Ossified tendons）。',
+          takeaway: '💡 记住一句话：Horridus 骨架约 85% 完整、头骨 98% 完整，活在约 6700 万年前！'
+        },
+        {
+          stage: 1, badge: '🌱 第一关热身 · SOIL 生态系统', svg: SVGS.soil, sfx: 'soil', sfxLabel: '🔊 听地下世界',
+          scene: '穿过岩石裂缝进入 SOIL 地下泥土展区，展板称它是“地球上物种最丰富的栖息地”。',
+          q: '共同维持健康土壤生态系统的四大生物类群是？',
+          enQuote: 'Soil is the most species-rich habitat on Earth: microbes, fungi, plants, and mini-beasts.',
+          opts: ['微生物（microbes）、真菌（fungi）、植物（plants）、微型动物（mini-beasts）', '鸟类、鱼类、鲸鱼、海豹', '砂石、金属、塑料、沥青', '只有蚂蚁和蚯蚓'],
+          ans: 0,
+          explain: '拿下！这四大类群构成土壤分解与养分循环的核心网络。',
+          takeaway: '💡 记住一句话：土壤是物种最丰富栖息地，由 microbes、fungi、plants、mini-beasts 共建！'
+        },
+        {
+          stage: 1, badge: '🚋 第一关热身 · 1880s 墨尔本缆车', svg: SVGS.bourke, sfx: 'history', sfxLabel: '🔊 听老缆车铃声',
+          scene: '在 The Melbourne Story 展厅，你观察了 1880 年代 Collingwood & Clifton Hill 路线的缆车模型。',
+          q: '当年没有头顶供电线，两节车厢的前节敞篷牵引车（Dummy）靠什么驱动前进？',
+          enQuote: 'The open Dummy car gripped a moving underground steel cable driven by a distant steam engine.',
+          opts: ['夹紧马路地下持续运行的钢缆，由远方蒸汽机房提供牵引力', '车顶隐藏太阳能板发电', '地下隧道里拴着马匹拉动', '靠下坡惯性滑行'],
+          ans: 0,
+          explain: '机械原理秒懂！这就是远距离蒸汽动力通过钢缆传动到城市轨道的经典工程设计。',
+          takeaway: '💡 记住一句话：1880s Cable Tram 靠 Dummy 夹紧地下钢缆传递远方蒸汽机动力！'
+        },
+        {
+          stage: 1, badge: '📅 第一关热身 · KEY DATES 里程碑', svg: SVGS.bourke, sfx: 'xmas', sfxLabel: '🔊 听城市钟声',
+          scene: '在展厅的关键年份柱（KEY DATES）上，记录着这座博物馆和隔壁花园的重要年份。',
+          q: '墨尔本博物馆哪一年开馆？皇家展览馆与卡尔顿花园哪一年入选世界文化遗产？',
+          enQuote: 'Melbourne Museum opened in 2000, and the Royal Exhibition Building became World Heritage in 2004.',
+          opts: ['1950 年开馆，1980 年世遗', '2000 年开馆，2004 年入选世界文化遗产', '2020 年开馆，2025 年世遗', '1860 年开馆，1900 年世遗'],
+          ans: 1,
+          explain: '记忆精准！顺带记住 1980 年墨尔本人口是 2,787,400，如今已突破 500 万。',
+          takeaway: '💡 记住一句话：2000 墨尔本博物馆开馆，2004 皇家展览馆与卡尔顿花园列入世遗！'
+        },
+        // Stage 2: Science & Evidence Reasoning (Q5-Q8)
+        {
+          stage: 2, badge: '🧬 第二关探秘 · 生命之树演化推理', svg: SVGS.caecilian, sfx: 'soil', sfxLabel: '🔊 听探索音效',
+          scene: '在 Family Features 触摸桌，你点看了长得像蛇或蚯蚓的无腿两栖动物——环纹蚓螈（Ringed Caecilian）。',
+          q: '环纹蚓螈（两栖动物）和蛇（爬行动物）都无腿细长却不是近亲，这属于什么生物学现象？',
+          enQuote: 'Similar traits can evolve independently for the same lifestyle—that is convergent evolution.',
+          opts: ['它们其实是同一种生物，只是翻译不同', '趋同演化（Convergent Evolution）：为适应相似钻洞生活方式独立演化出相似外形', '蚓螈是蛇的幼年形态', '这是基因突变把腿变没了'],
+          ans: 1,
+          explain: '精准！展板原话就是 "similar traits evolved for the same lifestyle"，分类必须看共同祖先而非只看外形。',
+          takeaway: '💡 记住一句话：外表像 ≠ 近亲！适应相同环境独立演化出相似外形叫“趋同演化”！'
+        },
+        {
+          stage: 2, badge: '⚡ 第二关探秘 · 电木材料物理特性', svg: SVGS.radio, sfx: 'radio', sfxLabel: '🔊 听老收音机调台',
+          scene: '你在展厅拧了老式电木收音机（Bakelite Radio）旋钮调台，聊到了电木的材料特性。',
+          q: '电木（Bakelite）之所以成为早期电子设备外壳的理想材料，靠哪两项核心物理特性？',
+          enQuote: 'Bakelite is an electrical insulator that also resists high heat from radio tubes.',
+          opts: ['优良的电绝缘体（Insulator）防止触电漏电，且耐高温不易变形起火', '超强电导体，能放大无线电电流', '遇热会自动融化变成液体散热', '完全透明像玻璃一样'],
+          ans: 0,
+          explain: '物理科学满分！电子管通电发热量大，既要绝缘（insulator）又要耐热，电木完美胜任。',
+          takeaway: '💡 记住一句话：绝缘体（Insulator）阻隔电流保护安全，电木还兼具耐高温特性！'
+        },
+        {
+          stage: 2, badge: '🐎 第二关探秘 · Phar Lap 科学实证', svg: SVGS.pharlap, sfx: 'horse', sfxLabel: '🔊 听赛马蹄声',
+          scene: '传奇赛马 Phar Lap 心脏重 6.35 公斤，1932 年在美国突逝，后来科学化验毛发检出高浓度砷（Arsenic）。',
+          q: '从科学实证角度，下面哪一句是可验证的“客观事实（Objective Fact）”，而不是未经定论的推断？',
+          enQuote: 'Hair analysis detected high levels of arsenic—that is an objective scientific fact.',
+          opts: ['“肯定是美国对手嫉妒它，故意在饲料里下毒！”', '“科学化验在 Phar Lap 的毛发样本中检出了高浓度砷元素。”', '“如果它没出国，肯定能再赢 50 场冠军。”', '“它是人类历史上最伟大的赛马。”'],
+          ans: 1,
+          explain: '非常严谨！科学化验测出高浓度砷是客观事实，但“如何摄入（人为投毒还是误服含砷补药）”属于推断。',
+          takeaway: '💡 记住一句话：先分清可验证的 Objective Fact（事实），再讨论 Claim（推断）！'
+        },
+        {
+          stage: 2, badge: '🏛️ 第二关探秘 · Little Lon 考古实证', svg: SVGS.littlelon, sfx: 'history', sfxLabel: '🔊 听老街铃声',
+          scene: '你最喜欢的 1860s Little Lon 老街区展板写明：小屋布局与日用品主要靠 Archaeological evidence 还原。',
+          q: '历史学家复原 1860s 平民区生活时，为何必须依靠地下考古实物，而不能只看报纸或官方文件？',
+          enQuote: 'Archaeological artefacts fill the gaps left by scarce or biased written records.',
+          opts: ['因为 1860 年代澳洲还没有文字和报纸', '底层平民日常极少留下文字记载且官方记载可能带偏见，陶片、地基和旱厕遗迹能补足真实生活细节', '因为法律禁止引用旧报纸', '因为瓷片比报纸保存起来更便宜'],
+          ans: 1,
+          explain: '高阶史料分析！你现场一眼看出 1:1 床铺很小，正是通过实物证据推理历史生活水平的好例子！',
+          takeaway: '💡 记住一句话：文字史料常有盲区和偏见，必须结合考古实物交叉验证！'
+        },
+        // Stage 3: Spaced Review & Knowledge Consolidation (Q9-Q12)
+        {
+          stage: 3, badge: '🔁 第三关回顾 · 化石保存机制', svg: SVGS.dino, sfx: 'dino', sfxLabel: '🔊 听白垩纪回响',
+          scene: '【知识小回顾】回到第一站三角龙展馆——Horridus 左手小指的皮肤纹路为什么能保存 6700 万年？',
+          q: '以下哪种解释准确说清了“三角龙指纹”的形成原理？',
+          enQuote: 'The skin decayed long ago, but its hexagonal pattern remained pressed into hardened sediment.',
+          opts: ['皮肤本身变成了金属永远不腐烂', '软组织虽然早已腐烂，但压进湿泥后经沉积岩石化，留下了印痕化石（trace fossil）', '当时正好下了一场强力胶水雨', '三角龙的皮肤原本就是石头'],
+          ans: 1,
+          explain: '牢牢记住啦！化石不只是骨头，脚印、皮肤压痕都属于珍贵的印痕化石（Trace fossils）。',
+          takeaway: '💡 回顾巩固：骨骼是实体化石，皮肤压在沉积泥里石化保留的纹路是印痕化石！'
+        },
+        {
+          stage: 3, badge: '🔁 第三关回顾 · 演化权衡策略', svg: SVGS.rainforest, sfx: 'forest', sfxLabel: '🔊 听雨林交响',
+          scene: '【知识小回顾】结合雨林展板 "Fit in or stand out?" 和触摸桌的 Stripes（条纹）多用途！',
+          q: '为什么大自然里有些动物极力伪装（绿树蟒、巨型叶䗛），而彩虹锹甲或某些条纹动物却非常显眼？',
+          enQuote: 'Camouflage lowers predation risk, while bold colours or stripes can warn enemies or attract mates.',
+          opts: ['显眼的动物忘记了怎么伪装', '这是生存与繁殖的演化权衡：隐藏能躲避天敌，显眼则有助于吸引伴侣、警告天敌或社交识别', '显眼只是因为它们吃了很多彩色水果', '伪装只在夜晚有用'],
+          ans: 1,
+          explain: '太透彻了！把 Rainforest 和 Stripes 两个展区的知识点打通成一条核心生物学原理！',
+          takeaway: '💡 回顾巩固：Fit in（保命躲天敌）vs Stand out（求偶／警告），都是演化优势！'
+        },
+        {
+          stage: 3, badge: '🔁 第三关回顾 · 公共卫生与人体变化', svg: SVGS.littlelon, sfx: 'history', sfxLabel: '🔊 听时光回声',
+          scene: '【知识小回顾】把 Little Lon 的小床铺、红砖旱厕（Dunny）、Nightman 和 Smellbourne 串起来看！',
+          q: '从 1860 年代到今天约 160 年间，哪两项核心进步最能解释现代人平均身高提升与传染病大减？',
+          enQuote: 'Modern sanitation, clean water, better nutrition, and healthcare transformed human health.',
+          opts: ['只因为现代床垫做得更长', '城市下水道等公共卫生系统建成，加上营养与现代医疗条件大幅改善', '因为太阳比 160 年前更亮', '因为人们不再坐缆车改坐汽车'],
+          ans: 1,
+          explain: '跨学科大串联！历史生活细节背后，其实是公共卫生科学、营养学和医学的巨大飞跃。',
+          takeaway: '💡 回顾巩固：下水道公共卫生 ＋ 营养与医疗进步 = 现代人更高更健康！'
+        },
+        {
+          stage: 3, badge: '🔁 第三关回顾 · 科学词拼写巩固', svg: SVGS.stripes, sfx: 'bee', sfxLabel: '🔊 听提示音',
+          scene: '【拼写小巩固】点“听英文关键词”，检查这个今天反复出现的科学词你记牢没有！',
+          q: '意为“保护色 / 伪装”的英文科学词，哪一个拼写 100% 准确？',
+          enQuote: 'Camouflage. C, A, M, O, U, F, L, A, G, E. Camouflage.',
+          opts: ['camoflage', 'camouflage', 'camoufalge', 'camoufladge'],
+          ans: 1,
+          explain: '稳稳记住！注意中间的 ou：cam-ou-flage！',
+          takeaway: '💡 回顾巩固：记住拼写 camouflage（伪装）、insulator（绝缘体）、arsenic（砷）！'
+        },
+        // Stage 4: Unlockable Bonus Round (Q13-Q16)
+        {
+          stage: 4, badge: '🎁 隐藏加试 1 · 魔术幻灯机光学原理', svg: SVGS.lantern, sfx: 'radio', sfxLabel: '🔊 听光影音效',
+          scene: '解锁隐藏加试！回想 The Melbourne Story 里的 Magic Lantern（魔术幻灯机）演示视频。',
+          q: '放映师把“锯齿状遮光板”在黄铜镜头前移动，为什么能实现柔和的淡入淡出，而不是突然黑屏？',
+          enQuote: 'The serrated shutter gradually blocks or reveals light rays, creating a smooth optical fade.',
+          opts: ['锯齿边缘逐步遮挡或放开光束，让投射到幕布上的光通量平滑渐变', '锯齿会把画面切碎变成马赛克', '黄铜镜头自己会改变灯泡颜色', '只是用来给镜头扇风散热'],
+          ans: 0,
+          explain: '光学直觉满分！不用任何芯片和软件，单靠几何形状控制透光面积就能做出丝滑转场！',
+          takeaway: '💡 隐藏知识卡：锯齿遮光板通过渐进改变透光量，实现纯机械光学淡入淡出！'
+        },
+        {
+          stage: 4, badge: '🎁 隐藏加试 2 · 1939–45 二战后方史料', svg: SVGS.bourke, sfx: 'history', sfxLabel: '🔊 听历史回声',
+          scene: '展厅里有一块 1939–1945 二战后方展板，展示了市民（含女性）挖防空壕老照片和原住民 Margaret Tucker 的事迹。',
+          q: '把这两项历史资料放在一起看，最能证明哪一个历史观点？',
+          enQuote: 'During WWII, civilians, women, and First Peoples like Margaret Tucker all supported Melbourne on the home front.',
+          opts: ['二战对远在澳洲的墨尔本市民生活毫无影响', '战争不仅发生在前线，墨尔本后方的普通市民、女性和原住民群体都共同参与了防空与支援', '只有职业军人才能挖防空壕', '1940 年代墨尔本没有照相机'],
+          ans: 1,
+          explain: '很棒的历史综合力！结合多份展板证据提炼观点，正是 Year 7 Humanities 的拿手好戏。',
+          takeaway: '💡 隐藏知识卡：二战后方防空壕与 Margaret Tucker 证明了全民与多元群体的后方贡献！'
+        },
+        {
+          stage: 4, badge: '🎁 隐藏加试 3 · 学术复杂句巩固', svg: SVGS.rainforest, sfx: 'forest', sfxLabel: '🔊 听雨林鸟鸣',
+          scene: '用一句带 which 嵌入式从句（Embedded clause）的英文，把今天学到的自然演化知识漂亮表达出来！',
+          q: '哪一句英文语法最准确、最像高分 Year 7 科普短文？',
+          enQuote: 'In rainforests, insects rely on camouflage, which protects them from predators, yet bright colours help them attract mates.',
+          opts: [
+            'Insects hide and also some insects are bright colors.',
+            'In rainforests, insects rely on camouflage, which protects them from predators, yet bright colours help them attract mates.',
+            'Rainbow beetles which is bright never hiding.',
+            'Because camouflage, so stand out is bad.'
+          ],
+          ans: 1,
+          explain: '漂亮！", which protects them from predators," 精准补充解释前面的 camouflage，逻辑高级又流畅！',
+          takeaway: '💡 隐藏知识卡：用 “名词, which ..., ” 嵌入式从句，一句讲清科学因果！'
+        },
+        {
+          stage: 4, badge: '🎁 隐藏加试 4 · 终极科学词大配对', svg: SVGS.caecilian, sfx: 'win', sfxLabel: '🔊 听通关礼花',
+          scene: '终极记忆总验收！检查今天收获的 4 个硬核科学/史学英文概念！',
+          q: '以下哪一组科学概念的中文解释【全部正确】？',
+          enQuote: 'Arsenic, insulator, convergent evolution, and archaeological evidence—all mastered!',
+          opts: [
+            'Arsenic = 砷元素；Insulator = 绝缘体；Convergent evolution = 趋同演化；Archaeological evidence = 考古证据',
+            'Arsenic = 恐龙角；Insulator = 导体；Convergent evolution = 变色龙；Archaeological evidence = 新闻谣言',
+            'Arsenic = 一种土壤真菌；Insulator = 缆车钢缆；Convergent evolution = 火山爆发；Archaeological evidence = 电影票',
+            '以上全都不对'
+          ],
+          ans: 0,
+          explain: '全套 16 题圆满通关！William 今天把演化生物、材料物理、光学、毒理实证与考古史料全打包带回家了！',
+          takeaway: '💡 终极勋章：四大进阶词全拿下——Arsenic / Insulator / Convergent evolution / Archaeological evidence！'
+        }
+      ]
+    };
+
+    const STAGE_INFO = {
+      1: { label: '🌟 第一关：轻松热身（简单上手）', cls: '' },
+      2: { label: '🔭 第二关：科学探秘（理解原理）', cls: 's2' },
+      3: { label: '🔁 第三关：间隔回顾（牢记知识）', cls: 's3' },
+      4: { label: '🎁 隐藏加试轮（新题解锁！）', cls: 's4' }
+    };
+
+    const state = {
+      kid: 'caroline',
+      idx: { caroline: 0, william: 0 },
+      answers: { caroline: {}, william: {} },
+      bonusUnlocked: { caroline: false, william: false },
+      reviewMode: false,
+      reviewIndices: [],
+      reviewPos: 0
+    };
+
+    function activeLimit(kid) { return state.bonusUnlocked[kid] ? 16 : 12; }
+
+    function currentQIndex() {
+      if (state.reviewMode) return state.reviewIndices[state.reviewPos];
+      return state.idx[state.kid];
+    }
+
+    function getScore(kid) {
+      let s = 0;
+      const lim = activeLimit(kid);
+      for (let i = 0; i < lim; i++) {
+        if (state.answers[kid][i] === DATA[kid][i].ans) s += 10;
+      }
+      return s;
+    }
+
+    function buildQuestionSpeech(kid, i) {
+      const item = DATA[kid][i];
+      const letters = ['A', 'B', 'C', 'D'];
+      const optParts = item.opts.map((o, idx) => `选项 ${letters[idx]}：${o}`).join('。');
+      return `第 ${i + 1} 题。${item.scene} 请听题：${item.q} ${optParts}。`;
+    }
+
+    function readFullQuestion() { speakSync(buildQuestionSpeech(state.kid, currentQIndex()), 'zh-CN'); }
+    function readEnglish() { speakSync(DATA[state.kid][currentQIndex()].enQuote, 'en-AU'); }
+
+    function switchKid(kid) {
+      state.kid = kid;
+      state.reviewMode = false;
+      document.getElementById('btnC').className = 'kid-btn' + (kid === 'caroline' ? ' active-c' : '');
+      document.getElementById('btnW').className = 'kid-btn' + (kid === 'william' ? ' active-w' : '');
+      document.getElementById('summaryCard').classList.remove('show');
+      document.getElementById('quizCard').style.display = 'block';
+      render();
+      if (autoVoice) readFullQuestion(); else stopSpeak();
+    }
+
+    function render() {
+      const kid = state.kid, isW = kid === 'william';
+      const i = currentQIndex(), item = DATA[kid][i];
+      const lim = activeLimit(kid);
+      const picked = state.reviewMode ? undefined : state.answers[kid][i];
+
+      const pill = document.getElementById('stagePill');
+      if (state.reviewMode) {
+        pill.textContent = '🔁 错题精选再回顾';
+        pill.className = 'stage-pill s3';
+        document.getElementById('qCounter').textContent = `回顾 ${state.reviewPos + 1} / ${state.reviewIndices.length}`;
+      } else {
+        const si = STAGE_INFO[item.stage];
+        pill.textContent = si.label;
+        pill.className = 'stage-pill ' + si.cls;
+        document.getElementById('qCounter').textContent = `第 ${i + 1} / ${lim} 题`;
+      }
+
+      document.getElementById('scorePill').textContent = `⭐ ${getScore(kid)} / ${lim * 10} 分`;
+      const fill = document.getElementById('progressFill');
+      const pct = state.reviewMode
+        ? Math.round(((state.reviewPos + 1) / state.reviewIndices.length) * 100)
+        : Math.round(((i + 1) / lim) * 100);
+      fill.style.width = pct + '%';
+      fill.className = 'progress-fill' + (isW ? ' w-mode' : '');
+
+      document.getElementById('stageBadge').textContent = item.badge;
+      document.getElementById('svgBox').innerHTML = item.svg;
+      document.getElementById('sfxBtn').textContent = item.sfxLabel;
+
+      const sceneBox = document.getElementById('sceneBox');
+      sceneBox.textContent = item.scene;
+      sceneBox.className = 'scene' + (isW ? ' w-mode' : '');
+      document.getElementById('qTitle').textContent = `第 ${i + 1} 题：${item.q}`;
+
+      const optsBox = document.getElementById('optsBox');
+      optsBox.innerHTML = '';
+      item.opts.forEach((text, oi) => {
+        const b = document.createElement('button');
+        b.className = 'opt';
+        b.textContent = `${String.fromCharCode(65 + oi)}. ${text}`;
+        if (picked !== undefined) {
+          if (oi === item.ans) b.classList.add('right');
+          else if (oi === picked) b.classList.add('wrong');
+        }
+        b.onclick = () => {
+          if (!state.reviewMode && state.answers[kid][i] !== undefined) return;
+          const isOk = oi === item.ans;
+          if (!state.reviewMode) state.answers[kid][i] = oi;
+          playSfx(isOk ? 'win' : 'oops');
+          if (state.reviewMode) {
+            // Show instant highlight in review mode
+            Array.from(optsBox.children).forEach((el, idx) => {
+              el.className = 'opt' + (idx === item.ans ? ' right' : idx === oi ? ' wrong' : '');
+            });
+            showFeedback(isOk, item);
+          } else {
+            render();
+          }
+          if (autoVoice) {
+            const prefix = isOk ? '答对啦！' : `差一点点，正确答案是 ${String.fromCharCode(65 + item.ans)}。`;
+            speakSync(prefix + item.explain + ' ' + item.takeaway.replace('💡 ', ''), 'zh-CN');
+          }
+        };
+        optsBox.appendChild(b);
+      });
+
+      const fb = document.getElementById('feedbackBox');
+      if (picked !== undefined) {
+        showFeedback(picked === item.ans, item);
+      } else {
+        fb.className = 'feedback';
+        fb.innerHTML = '';
+      }
+
+      const isFirst = state.reviewMode ? state.reviewPos === 0 : i === 0;
+      const isLast = state.reviewMode ? state.reviewPos === state.reviewIndices.length - 1 : i === lim - 1;
+      document.getElementById('prevBtn').style.visibility = isFirst ? 'hidden' : 'visible';
+      const nextBtn = document.getElementById('nextBtn');
+      nextBtn.className = 'nav-btn next' + (isW ? ' w-mode' : '');
+      nextBtn.textContent = isLast ? (state.reviewMode ? '✅ 完成错题回顾' : '🏆 看本轮成绩单') : '下一题 →';
+    }
+
+    function showFeedback(ok, item) {
+      const fb = document.getElementById('feedbackBox');
+      fb.className = `feedback show ${ok ? 'ok' : 'bad'}`;
+      fb.innerHTML = `<div><strong>${ok ? '🎉 答对啦 +10 分！' : '💡 差一点点！正确答案是 ' + String.fromCharCode(65 + item.ans) + '：'}</strong>${item.explain}</div><div class="takeaway">${item.takeaway}</div>`;
+    }
+
+    function move(delta) {
+      if (state.reviewMode) {
+        const np = state.reviewPos + delta;
+        if (np < 0) return;
+        if (np >= state.reviewIndices.length) {
+          state.reviewMode = false;
+          showSummary();
+          return;
+        }
+        state.reviewPos = np;
+        render();
+        if (autoVoice) readFullQuestion(); else stopSpeak();
+        return;
+      }
+      const kid = state.kid, lim = activeLimit(kid), next = state.idx[kid] + delta;
+      if (next < 0) return;
+      if (next >= lim) { showSummary(); return; }
+      state.idx[kid] = next;
+      render();
+      if (autoVoice) readFullQuestion(); else stopSpeak();
+    }
+
+    function showSummary() {
+      const kid = state.kid, lim = activeLimit(kid), sc = getScore(kid), name = kid === 'caroline' ? 'Caroline' : 'William';
+      const wrongList = [];
+      for (let i = 0; i < lim; i++) {
+        if (state.answers[kid][i] !== DATA[kid][i].ans) wrongList.push(i);
+      }
+      playSfx('win');
+      document.getElementById('quizCard').style.display = 'none';
+      const card = document.getElementById('summaryCard');
+      card.classList.add('show');
+      document.getElementById('sumEmoji').textContent = sc >= lim * 8 ? '🏆' : '🌟';
+      document.getElementById('sumTitle').textContent = `${name} 完成 ${lim} 题，拿到 ${sc} / ${lim * 10} 分！`;
+      document.getElementById('sumText').textContent = !state.bonusUnlocked[kid]
+        ? '主线三大关卡（热身 → 探秘 → 回顾）全部完成！还想继续吗？下面可以直接解锁 4 道【隐藏新题】哦！'
+        : '太牛啦！12 道主线题 + 4 道隐藏加试题全部通关！可以点下方“📚 科学金句总表”一起听一遍加深记忆！';
+
+      const actions = document.getElementById('summaryActions');
+      actions.innerHTML = '';
+
+      // 1. Unlock 4 bonus questions if not yet unlocked!
+      if (!state.bonusUnlocked[kid]) {
+        const bBonus = document.createElement('button');
+        bBonus.className = 'nav-btn gold';
+        bBonus.textContent = '✨ 还想做题！立刻解锁 4 道【隐藏回顾加试题】→';
+        bBonus.onclick = () => {
+          state.bonusUnlocked[kid] = true;
+          state.idx[kid] = 12;
+          card.classList.remove('show');
+          document.getElementById('quizCard').style.display = 'block';
+          render();
+          if (autoVoice) readFullQuestion();
+        };
+        actions.appendChild(bBonus);
+      }
+
+      // 2. Wrong-question quick review if any mistakes exist
+      if (wrongList.length > 0) {
+        const bWrong = document.createElement('button');
+        bWrong.className = 'nav-btn next';
+        bWrong.textContent = `🔁 只重做刚做错的 ${wrongList.length} 道题（巩固记忆）`;
+        bWrong.onclick = () => {
+          state.reviewMode = true;
+          state.reviewIndices = wrongList;
+          state.reviewPos = 0;
+          card.classList.remove('show');
+          document.getElementById('quizCard').style.display = 'block';
+          render();
+          if (autoVoice) readFullQuestion();
+        };
+        actions.appendChild(bWrong);
+      }
+
+      // 3. Toggle Science Takeaways Cheat-Sheet + Read Aloud All
+      const bCards = document.createElement('button');
+      bCards.className = 'nav-btn ghost';
+      bCards.textContent = '📚 展开 / 朗读今天全部「科学记忆金句卡」';
+      bCards.onclick = () => toggleReviewCards(kid, lim);
+      actions.appendChild(bCards);
+
+      // 4. Switch kid or replay
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;gap:8px;';
+      const bReplay = document.createElement('button');
+      bReplay.className = 'nav-btn ghost';
+      bReplay.style.flex = '1';
+      bReplay.textContent = '↻ 从第1题重玩';
+      bReplay.onclick = () => {
+        state.idx[kid] = 0; state.answers[kid] = {}; state.reviewMode = false;
+        card.classList.remove('show'); document.getElementById('quizCard').style.display = 'block';
+        render(); if (autoVoice) readFullQuestion();
+      };
+      const bSwitch = document.createElement('button');
+      bSwitch.className = 'nav-btn next' + (kid === 'caroline' ? ' w-mode' : '');
+      bSwitch.style.flex = '1';
+      bSwitch.textContent = kid === 'caroline' ? '轮到 👦 William →' : '轮到 👧 Caroline →';
+      bSwitch.onclick = () => switchKid(kid === 'caroline' ? 'william' : 'caroline');
+      row.appendChild(bReplay); row.appendChild(bSwitch);
+      actions.appendChild(row);
+
+      document.getElementById('reviewList').classList.remove('show');
+      if (autoVoice) speakSync(`太棒啦！${name} 完成了 ${lim} 道题，拿到 ${sc} 分！`, 'zh-CN');
+    }
+
+    function toggleReviewCards(kid, lim) {
+      const box = document.getElementById('reviewList');
+      if (box.classList.contains('show')) { box.classList.remove('show'); return; }
+      let html = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><strong>📚 今天记住的科学金句总表</strong><button class="v-btn primary" onclick="readAllTakeaways()">🔊 连续念一遍</button></div>';
+      for (let i = 0; i < lim; i++) {
+        const it = DATA[kid][i];
+        const ok = state.answers[kid][i] === it.ans;
+        html += `<div class="rev-item"><strong>${ok ? '✅' : '⭐ 重点记'} 第${i + 1}题 · ${it.badge}</strong>${it.takeaway}</div>`;
+      }
+      box.innerHTML = html;
+      box.classList.add('show');
+    }
+
+    function readAllTakeaways() {
+      const kid = state.kid, lim = activeLimit(kid);
+      const allText = DATA[kid].slice(0, lim).map((it, i) => `第 ${i + 1} 条，${it.takeaway.replace('💡 ', '')}`).join('。');
+      speakSync('下面一起复习今天在墨尔本博物馆学到的科学知识！' + allText, 'zh-CN');
+    }
+
+    function triggerSfx() { playSfx(DATA[state.kid][currentQIndex()].sfx); }
+
+    render();
+  </script>
+</body>
+</html>
