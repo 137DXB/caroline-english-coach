@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>墨尔本博物馆 · 纯科学导读寻宝版 v3</title>
+  <style>
+    :root {
+      --bg: #f3f7fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --c-main: #0f766e;
+      --c-soft: #ccfbf1;
+      --w-main: #4338ca;
+      --w-soft: #e0e7ff;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --bad: #b91c1c;
+      --bad-bg: #fee2e2;
+      --intro-bg: #f0f9ff;
+      --intro-border: #38bdf8;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 12px 12px 42px;
+    }
+    .wrap { max-width: 680px; margin: 0 auto; }
+    .hero {
+      background: linear-gradient(135deg, #0369a1 0%, #0f766e 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 15px 16px;
+      box-shadow: 0 8px 22px rgba(3, 105, 161, 0.2);
+      margin-bottom: 10px;
+    }
+    .hero h1 { margin: 0 0 4px; font-size: 19px; line-height: 1.3; }
+    .hero p { margin: 0; font-size: 12.5px; opacity: 0.94; }
+
+    .voice-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: #fffbeb; border: 2px solid #f59e0b; border-radius: 14px;
+      padding: 10px 12px; margin-bottom: 10px;
+    }
+    .voice-banner.on { background: #ecfdf5; border-color: #10b981; }
+    .vb-text { font-size: 12px; color: #1e293b; line-height: 1.4; }
+    .vb-text strong { display: block; font-size: 13.5px; }
+    .vb-btn {
+      white-space: nowrap; border: none; border-radius: 999px; padding: 9px 14px;
+      font-size: 13px; font-weight: 800; cursor: pointer; background: #f59e0b; color: #fff; font-family: inherit;
+    }
+    .voice-banner.on .vb-btn { background: #059669; }
+
+    .kid-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+    .kid-btn {
+      border: 2px solid var(--border); background: var(--card); border-radius: 14px;
+      padding: 10px 8px; text-align: center; cursor: pointer; font-family: inherit;
+    }
+    .kid-btn .name { font-size: 15.5px; font-weight: 800; display: block; color: var(--text); }
+    .kid-btn .sub { font-size: 11.5px; color: var(--muted); display: block; margin-top: 2px; }
+    .kid-btn.active-c { border-color: var(--c-main); background: var(--c-soft); }
+    .kid-btn.active-w { border-color: var(--w-main); background: var(--w-soft); }
+
+    .status-bar {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 9px 12px; margin-bottom: 10px; font-size: 12.5px;
+    }
+    .status-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .dots { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 8px; }
+    .dot {
+      width: 24px; height: 24px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700;
+      border: 1.5px solid var(--border); background: #f8fafc; color: var(--muted); cursor: pointer;
+    }
+    .dot.cur { border-color: var(--c-main); background: var(--c-main); color: #fff; }
+    .dot.cur-w { border-color: var(--w-main); background: var(--w-main); color: #fff; }
+    .dot.ok { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
+    .dot.bad { border-color: var(--bad); background: var(--bad-bg); color: var(--bad); }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      overflow: hidden; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+    .stage { width: 100%; height: 142px; position: relative; overflow: hidden; }
+    .stage svg { width: 100%; height: 100%; display: block; }
+    .stage-badge {
+      position: absolute; top: 10px; left: 10px; background: rgba(15, 23, 42, 0.76);
+      color: #fff; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    }
+    .sfx-chip {
+      position: absolute; bottom: 10px; right: 10px; border: none; background: rgba(255, 255, 255, 0.94);
+      color: #0f172a; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px;
+      cursor: pointer; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22); font-family: inherit;
+    }
+    .body { padding: 14px 15px 16px; }
+
+    /* Step 1: Guided Science Intro Card */
+    .intro-card {
+      background: var(--intro-bg);
+      border: 1.5px solid var(--intro-border);
+      border-radius: 13px;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+    }
+    .intro-card.w-mode { background: #eef2ff; border-color: #818cf8; }
+    .intro-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 12.5px; font-weight: 800; color: #0369a1; margin-bottom: 5px;
+    }
+    .intro-card.w-mode .intro-head { color: #3730a3; }
+    .intro-body { font-size: 14px; color: #0f172a; margin: 0; line-height: 1.65; }
+    .clue-mark {
+      background: #fef08a;
+      color: #713f12;
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-weight: 800;
+    }
+
+    .q-head-tag {
+      display: inline-block; font-size: 11.5px; font-weight: 800;
+      padding: 2px 8px; border-radius: 6px; background: #e2e8f0; color: #334155; margin-bottom: 5px;
+    }
+    .q-title { font-size: 16px; font-weight: 800; margin: 0 0 10px; color: #0f172a; }
+
+    .voice-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 6px; }
+    .v-btn {
+      border: 1.5px solid var(--border); background: #f8fafc; color: var(--text);
+      font-size: 12.5px; font-weight: 700; padding: 6px 11px; border-radius: 999px; cursor: pointer; font-family: inherit;
+    }
+    .v-btn.primary { background: #0369a1; border-color: #0369a1; color: #fff; }
+    .v-btn.en { background: #eef2ff; border-color: #a5b4fc; color: #3730a3; }
+    .voice-status { font-size: 11.5px; color: var(--muted); margin-bottom: 10px; min-height: 16px; }
+
+    .opts { display: grid; gap: 8px; }
+    .opt {
+      width: 100%; text-align: left; padding: 11px 13px; border-radius: 12px;
+      border: 1.5px solid var(--border); background: #fff; font-size: 14px; font-weight: 600;
+      color: var(--text); cursor: pointer; font-family: inherit; line-height: 1.45;
+    }
+    .opt.right { border-color: var(--ok); background: var(--ok-bg); color: #14532d; }
+    .opt.wrong { border-color: var(--bad); background: var(--bad-bg); color: #7f1d1d; }
+
+    .feedback { margin-top: 12px; padding: 11px 13px; border-radius: 12px; font-size: 13.5px; display: none; line-height: 1.6; }
+    .feedback.show { display: block; }
+    .feedback.ok { background: #f0fdf4; border: 1px solid #86efac; color: #14532d; }
+    .feedback.bad { background: #fef2f2; border: 1px solid #fca5a5; color: #7f1d1d; }
+    .clue-box {
+      margin-top: 8px; padding: 8px 10px; border-radius: 8px;
+      background: #fffbeb; border: 1px solid #fde68a; color: #78350f; font-size: 13px; font-weight: 700;
+    }
+
+    .nav { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; gap: 10px; }
+    .nav-btn {
+      border: none; border-radius: 12px; padding: 11px 15px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit;
+    }
+    .nav-btn.ghost { background: #e2e8f0; color: #334155; }
+    .nav-btn.next { background: var(--c-main); color: #fff; flex: 1; }
+    .nav-btn.next.w-mode { background: var(--w-main); }
+    .nav-btn.copy { background: #0369a1; color: #fff; width: 100%; }
+
+    .summary { display: none; padding: 20px 16px; text-align: center; }
+    .summary.show { display: block; }
+    .summary .big { font-size: 44px; margin-bottom: 4px; }
+    .summary h2 { margin: 4px 0 6px; font-size: 20px; }
+    .summary p { color: var(--muted); font-size: 13.5px; margin: 0 0 12px; }
+    .report-box {
+      text-align: left; background: #f8fafc; border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; font-size: 12.5px; color: #334155; white-space: pre-wrap; margin-bottom: 12px;
+    }
+    .action-grid { display: grid; gap: 9px; }
+    .footer-note { text-align: center; font-size: 11.5px; color: var(--muted); margin-top: 14px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <h1>🔬 墨尔本博物馆 · 纯科学导读寻宝版 (v3)</h1>
+      <p>全新 10 道纯科学题！先读/听「📖 科学小档案」，只要细心就能从上面找到答案线索（本机自动存进度！）</p>
+    </div>
+
+    <div class="voice-banner" id="voiceBanner">
+      <div class="vb-text">
+        <strong id="vbTitle">🔇 自动读题尚未开启（点一次解锁声音）</strong>
+        <span id="vbSub">开启后自动先读“科学小档案”，再读题目和四个选项</span>
+      </div>
+      <button class="vb-btn" id="vbBtn" onclick="toggleAutoVoice()">🔊 开启自动读题</button>
+    </div>
+
+    <div class="kid-switch">
+      <button id="btnC" class="kid-btn active-c" onclick="switchKid('caroline')">
+        <span class="name">👧 Caroline 科学寻宝</span>
+        <span class="sub">先读科学介绍 · 细心找答案 (10题)</span>
+      </button>
+      <button id="btnW" class="kid-btn" onclick="switchKid('william')">
+        <span class="name">👦 William 科学推理</span>
+        <span class="sub">短文读线索 · 进阶科学推理 (10题)</span>
+      </button>
+    </div>
+
+    <div class="status-bar">
+      <div class="status-top">
+        <span id="progressText" style="font-weight:800;color:#0369a1;">已答 0 / 10 题</span>
+        <span id="scorePill" style="font-weight:800;color:#92400e;background:#fef3c7;padding:3px 10px;border-radius:999px;">⭐ 0 / 100 分</span>
+        <button class="v-btn" style="padding:4px 9px;font-size:11.5px;" onclick="copyReport(true)">📋 复制进度发妈妈</button>
+      </div>
+      <div class="dots" id="dots"></div>
+    </div>
+
+    <div class="card" id="quizCard">
+      <div class="stage">
+        <span class="stage-badge" id="stageBadge"></span>
+        <div id="svgBox" style="width:100%;height:100%;"></div>
+        <button class="sfx-chip" id="sfxBtn" onclick="triggerSfx()">🔊 听科学音效</button>
+      </div>
+      <div class="body">
+        <!-- Step 1: Guided Science Intro -->
+        <div class="intro-card" id="introCard">
+          <div class="intro-head">
+            <span id="introLabel">📖 第一步：先细心读这段科学小档案（答案就藏在里面！）</span>
+            <button class="v-btn" style="padding:3px 8px;font-size:11.5px;" onclick="readIntroOnly()">🔊 只听介绍</button>
+          </div>
+          <p class="intro-body" id="introBody"></p>
+        </div>
+
+        <!-- Step 2: Question -->
+        <span class="q-head-tag" id="qTag">🔎 第二步：细心侦探来答题</span>
+        <h2 class="q-title" id="qTitle"></h2>
+        <div class="voice-row">
+          <button class="v-btn primary" onclick="readFullQuestion()">🔊 朗读介绍 + 题目 + 选项</button>
+          <button class="v-btn en" onclick="readEnglish()">🇬🇧 听英文科学词</button>
+          <button class="v-btn" onclick="stopSpeak()">⏹ 暂停</button>
+        </div>
+        <div class="voice-status" id="voiceStatus">小窍门：答完后，上面科学档案里“藏答案的那句话”会亮黄灯标出来哦！</div>
+
+        <div class="opts" id="optsBox"></div>
+        <div class="feedback" id="feedbackBox"></div>
+
+        <div class="nav">
+          <button class="nav-btn ghost" id="prevBtn" onclick="move(-1)">← 上一题</button>
+          <button class="nav-btn next" id="nextBtn" onclick="move(1)">下一题 →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card summary" id="summaryCard">
+      <div class="big" id="sumEmoji">🏆</div>
+      <h2 id="sumTitle"></h2>
+      <p id="sumText"></p>
+      <div class="report-box" id="reportBox"></div>
+      <div class="action-grid">
+        <button class="nav-btn copy" id="copySummaryBtn" onclick="copyReport(false)">📋 一键复制这份成绩单发给妈妈 / AI</button>
+        <div style="display:flex;gap:8px;">
+          <button class="nav-btn ghost" style="flex:1;" onclick="resetCurrentKid()">↻ 清空重玩</button>
+          <button class="nav-btn next" id="switchOtherBtn" style="flex:1;" onclick="switchOtherKid()">切换另一位小朋友 →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-note">💾 答题进度自动保存在当前手机/iPad中 · 做完点「复制成绩单」即可同步记录</div>
+  </div>
+
+  <script>
+    // ---------- Offline Web Audio SFX ----------
+    let audioCtx = null;
+    function getCtx() {
+      if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+    function tone(ctx, type, f1, f2, t, d, v = 0.16) {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type; o.frequency.setValueAtTime(f1, t);
+      if (f2 !== f1) o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + d);
+      g.gain.setValueAtTime(0.001, t); g.gain.exponentialRampToValueAtTime(v, t + Math.min(0.04, d * 0.25));
+      g.gain.exponentialRampToValueAtTime(0.001, t + d);
+      o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + d + 0.02);
+    }
+    function noise(ctx, t, d, f, v, q = 1.6) {
+      const sz = Math.floor(ctx.sampleRate * d), b = ctx.createBuffer(1, sz, ctx.sampleRate);
+      const ch = b.getChannelData(0); for (let i = 0; i < sz; i++) ch[i] = Math.random() * 2 - 1;
+      const s = ctx.createBufferSource(); s.buffer = b;
+      const fl = ctx.createBiquadFilter(); fl.type = 'bandpass'; fl.frequency.value = f; fl.Q.value = q;
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, t + d);
+      s.connect(fl); fl.connect(g); g.connect(ctx.destination); s.start(t); s.stop(t + d);
+    }
+    function playSfx(kind) {
+      const ctx = getCtx(); if (!ctx) return; const now = ctx.currentTime;
+      if (kind === 'water') {
+        [0, 0.14, 0.28, 0.44].forEach((d, i) => tone(ctx, 'sine', 340 + i * 95, 760 + i * 110, now + d, 0.14, 0.13));
+      } else if (kind === 'forest') {
+        noise(ctx, now, 0.85, 950, 0.05, 0.6);
+        tone(ctx, 'sine', 2100, 3100, now + 0.06, 0.13, 0.12);
+        tone(ctx, 'sine', 2900, 2200, now + 0.22, 0.12, 0.1);
+        tone(ctx, 'sine', 2400, 3500, now + 0.42, 0.16, 0.12);
+      } else if (kind === 'hop') {
+        [0, 0.26, 0.52].forEach(d => tone(ctx, 'triangle', 120, 48, now + d, 0.18, 0.24));
+      } else if (kind === 'earth') {
+        tone(ctx, 'sawtooth', 85, 42, now, 0.75, 0.18);
+        noise(ctx, now + 0.05, 0.6, 220, 0.16, 0.7);
+      } else if (kind === 'crystal') {
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone(ctx, 'sine', f, f, now + i * 0.09, 0.36, 0.12));
+      } else if (kind === 'whale') {
+        tone(ctx, 'sine', 230, 125, now, 0.6, 0.18);
+        tone(ctx, 'sine', 125, 175, now + 0.55, 0.4, 0.16);
+        tone(ctx, 'sine', 175, 78, now + 0.9, 0.65, 0.2);
+      } else if (kind === 'bugs') {
+        [0, 0.1, 0.2, 0.32].forEach(d => tone(ctx, 'square', 3600, 4100, now + d, 0.05, 0.05));
+      } else if (kind === 'win') {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(ctx, 'triangle', f, f, now + i * 0.08, 0.25, 0.16));
+      } else if (kind === 'oops') {
+        tone(ctx, 'sine', 330, 210, now, 0.22, 0.13);
+      }
+    }
+
+    // ---------- Mobile-Safe Speech Engine ----------
+    let autoVoice = false;
+    let cachedVoices = [];
+    function loadVoices() { if ('speechSynthesis' in window) cachedVoices = window.speechSynthesis.getVoices() || []; }
+    loadVoices();
+    if ('speechSynthesis' in window && window.speechSynthesis.onvoiceschanged !== undefined) window.speechSynthesis.onvoiceschanged = loadVoices;
+
+    function setVoiceStatus(msg) { const el = document.getElementById('voiceStatus'); if (el) el.textContent = msg; }
+    function speakSync(text, lang) {
+      if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+        setVoiceStatus('⚠️ 当前浏览器不支持语音，请点右上角用 Safari / Chrome 打开');
+        return;
+      }
+      try {
+        const synth = window.speechSynthesis;
+        if (synth.speaking || synth.pending) synth.cancel();
+        if (synth.paused) synth.resume();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = lang; u.volume = 1; u.rate = lang.startsWith('zh') ? 0.95 : 0.92;
+        if (cachedVoices.length === 0) loadVoices();
+        const prefix = lang.slice(0, 2).toLowerCase();
+        const localMatch = cachedVoices.find(v => v.localService && v.lang && v.lang.toLowerCase().startsWith(prefix));
+        if (localMatch) u.voice = localMatch;
+        u.onstart = () => setVoiceStatus(lang.startsWith('zh') ? '🔊 正在朗读科学小档案与题目...' : '🔊 Speaking English...');
+        u.onend = () => setVoiceStatus('✅ 朗读完成，细心选出答案吧！');
+        u.onerror = () => setVoiceStatus('⚠️ 如没听见声音，请检查手机静音键是否拨开');
+        synth.speak(u);
+      } catch (e) {}
+    }
+    function stopSpeak() { if ('speechSynthesis' in window) try { window.speechSynthesis.cancel(); } catch (e) {} setVoiceStatus('⏹ 已暂停'); }
+    function toggleAutoVoice() {
+      autoVoice = !autoVoice;
+      const b = document.getElementById('voiceBanner'), t = document.getElementById('vbTitle'), s = document.getElementById('vbSub'), btn = document.getElementById('vbBtn');
+      if (autoVoice) {
+        b.classList.add('on'); t.textContent = '🔊 自动读题已开启！'; s.textContent = '每题自动先念科学小档案，再念题目和四个选项'; btn.textContent = '🔇 关闭自动读题';
+        readFullQuestion();
+      } else {
+        b.classList.remove('on'); t.textContent = '🔇 自动读题已关闭'; s.textContent = '可随时重新开启，或手动点击下方按钮'; btn.textContent = '🔊 开启自动读题';
+        stopSpeak();
+      }
+    }
+
+    // ---------- Custom SVG Science Artworks ----------
+    const SVGS = {
+      yabby: `<svg viewBox="0 0 360 142" preserveAspectRatio="xMidYMid slice"><rect width="360" height="142" fill="#0c4a6e"/><rect x="18" y="42" width="324" height="58" rx="28" fill="#bae6fd" opacity="0.28" stroke="#e0f2fe" stroke-width="3"/><circle cx="72" cy="58" r="5" fill="#e0f2fe" opacity="0.7"/><circle cx="290" cy="60" r="6" fill="#e0f2fe" opacity="0.6"/><ellipse cx="188" cy="72" rx="44" ry="16" fill="#2563eb" stroke="#93c5fd" stroke-width="2"/><path d="M228 72 L262 56 L262 88 Z" fill="#1d4ed8"/><path d="M148 64 L112 48 L96 58 L116 68 Z" fill="#3b82f6" stroke="#bfdbfe" stroke-width="1.5"/><path d="M148 80 L112 96 L96 86 L116 76 Z" fill="#3b82f6" stroke="#bfdbfe" stroke-width="1.5"/><circle cx="148" cy="67" r="3" fill="#0f172a"/><text x="16" y="130" fill="#e0f2fe" font-size="11.5" font-weight="bold">Freshwater Crayfish / Yabby · 透明水管淡水螯虾</text></svg>`,
+      leafbug: `<svg viewBox="0 0 360 142" preserveAspectRatio="xMidYMid slice"><rect width="360" height="142" fill="#065f46"/><path d="M24 114 Q165 48 336 86" stroke="#78350f" stroke-width="12" fill="none" stroke-linecap="round"/><ellipse cx="145" cy="72" rx="48" ry="26" fill="#4ade80" stroke="#dcfce7" stroke-width="2"/><line x1="100" y1="72" x2="190" y2="72" stroke="#15803d" stroke-width="2.5"/><path d="M126 72 L140 56 M146 72 L160 56 M126 72 L140 88 M146 72 L160 88" stroke="#15803d" stroke-width="2"/><circle cx="248" cy="116" r="4" fill="#92400e"/><circle cx="262" cy="112" r="3.5" fill="#78350f"/><circle cx="274" cy="118" r="4" fill="#92400e"/><text x="16" y="130" fill="#d1fae5" font-size="11.5" font-weight="bold">Leaf Insect & Mimicry · 叶子虫与拟态大师</text></svg>`,
+      stickbug: `<svg viewBox="0 0 360 142" preserveAspectRatio="xMidYMid slice"><rect width="360" height="142" fill="#14532d"/><line x1="56" y1="92" x2="296" y2="62" stroke="#a16207" stroke-width="10" stroke-linecap="round"/><line x1="122" y1="84" x2="96" y2="116" stroke="#ca8a04" stroke-width="4" stroke-linecap="round"/><line x1="176" y1="77" x2="162" y2="114" stroke="#ca8a04" stroke-width="4" stroke-linecap="round"/><line x1="226" y1="70" x2="238" y2="108" stroke="#ca8a04" stroke-width="4" stroke-linecap="round"/><line x1="138" y1="82" x2="122" y2="48" stroke="#ca8a04" stroke-width="4" stroke-linecap="round"/><line x1="196" y1="74" x2="206" y2="38" stroke="#ca8a04" stroke-width="4" stroke-linecap="round"/><circle cx="298" cy="61" r="5" fill="#fde047"/><text x="16" y="130" fill="#dcfce7" font-size="11.5" font-weight="bold">Stick Bug & Exoskeleton · 竹节虫与外骨骼</text></svg>`,
+      kangaroo: `<svg viewBox="0 0 360 142" preserveAspectRatio="xMidYMid slice"><rect width="360" height="142" fill="#7c2d12"/><circle cx="298" cy="34" r="18" fill="#fdba74" opacity="0.65"/><rect x="44" y="18" width="12" height="118" fill="#78350f"/><circle cx="52" cy="28" r="32" fill="#15803d"/><ellipse cx="184" cy="84" rx="34" ry="40" transform="rotate(-14 184 84)" fill="#d97706" stroke="#fef3c7" stroke-width="2"/><circle cx="152" cy="46" r="18" fill="#d97706" stroke="#fef3c7" stroke-width="2"/><ellipse cx="158" cy="26" rx="5" ry="12" fill="#b45309"/><path d="M208 102 Q256 122 294 114" stroke="#b45309" stroke-width="14" fill="none" stroke-linecap="round"/><path d="M150 64 L96 42" stroke="#fef3c7" stroke-width="6" stroke-linecap="round"/><text x="16" y="132" fill="#ffedd5" font-size="11.5" font-weight="bold">Short-faced Kangaroo · 史前巨型短面袋鼠</text></svg>`,
+      tectonic: `<svg viewBox="0 0 360 142" preserveAspectRatio="xMidYMid slice"><rect width="360" height="142" fill="#1e1b4b"/><rect x="0" y="96" width="360" height="46" fill="#dc2626" opacity="0.85"/><path d="M14 96 L156 96 L174 62 L14 78 Z" fill="#64748b" stroke="#e2e8f0" stroke-width="2"/><path d="M184 62 L346 78 L346 96 L202 96 Z" fill="#475569" stroke="#e2e8f0" stroke-width="2"/><polygon points="152,66 179,22 206,66" fill="#94a3b8" stroke="#f8fafc" stroke-width="2"/><path d="M84 54 L134 54 M274 54 L224 54" stroke="#fde047" stroke-width="4" stroke-linecap="round"/><text x="16" y="130" fill="#fef08a" font-size="11.5" font-weight="bold">Tectonic Plates · 动态地球板块碰撞</text></svg>`,
+      mineral: `<svg viewBox="0 0 360 142" preserveAspectRatio="xMidYMid slice"><rect width="360" height="142" fill="#0f172a"/><circle cx="180" cy="76" r="62" fill="#a855f7" opacity="0.18"/><polygon points="116,124 144,34 176,124" fill="#c084fc" stroke="#f3e8ff" stroke-width="2"/><polygon points="162,124 196,22 230,124" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2"/><polygon points="214,124 242,54 270,124" fill="#4ade80" stroke="#dcfce7" stroke-width="2"/><polygon points="88,124 108,64 128,124" fill="#fb923c"/><text x="16" y="132" fill="#e9d5ff" font-size="11.5" font-weight="bold">Fluorescent Minerals · 紫外线荧光矿物</text></svg>`,
+      forest: `<svg viewBox="0 0 360 142" preserveAspectRatio="xMidYMid slice"><rect width="360" height="142" fill="#0369a1"/><circle cx="304" cy="28" r="16" fill="#fde047"/><ellipse cx="144" cy="30" rx="46" ry="16" fill="#f8fafc" opacity="0.9"/><line x1="128" y1="50" x2="122" y2="68" stroke="#bae6fd" stroke-width="2.5"/><line x1="146" y1="52" x2="140" y2="70" stroke="#bae6fd" stroke-width="2.5"/><line x1="164" y1="50" x2="158" y2="68" stroke="#bae6fd" stroke-width="2.5"/><rect x="44" y="42" width="14" height="86" fill="#78350f"/><circle cx="52" cy="48" r="32" fill="#15803d"/><rect x="236" y="38" width="14" height="90" fill="#78350f"/><circle cx="242" cy="44" r="34" fill="#16a34a"/><path d="M0 116 Q120 104 240 118 T360 114 L360 142 L0 142 Z" fill="#38bdf8"/><text x="16" y="134" fill="#0f172a" font-size="11.5" font-weight="bold">Forest Gallery · 山灰桉树与雨林水循环</text></svg>`,
+      eel: `<svg viewBox="0 0 360 142" preserveAspectRatio="xMidYMid slice"><rect width="360" height="142" fill="#0e7490"/><path d="M44 76 Q104 42 164 76 T286 72" stroke="#1e293b" stroke-width="18" fill="none" stroke-linecap="round"/><path d="M44 76 Q104 42 164 76 T286 72" stroke="#94a3b8" stroke-width="4" fill="none" stroke-dasharray="10 8"/><circle cx="288" cy="70" r="3.5" fill="#fde047"/><circle cx="72" cy="42" r="5" fill="#bae6fd" opacity="0.6"/><circle cx="232" cy="108" r="6" fill="#bae6fd" opacity="0.5"/><text x="16" y="130" fill="#cffafe" font-size="11.5" font-weight="bold">Short-finned Eel · 小溪短鳍鳗鱼千里迁徙</text></svg>`,
+      whale: `<svg viewBox="0 0 360 142" preserveAspectRatio="xMidYMid slice"><rect width="360" height="142" fill="#1d4ed8"/><path d="M0 32 Q90 22 180 32 T360 32 L360 0 L0 0 Z" fill="#bae6fd"/><path d="M112 34 Q102 10 88 14 M112 34 Q122 10 136 14" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M58 84 Q78 44 176 50 Q248 54 278 86 L312 64 Q306 88 314 106 L276 92 Q222 118 118 112 Q66 106 58 84 Z" fill="#38bdf8"/><circle cx="96" cy="78" r="4" fill="#0f172a"/><text x="16" y="132" fill="#e0f2fe" font-size="11.5" font-weight="bold">Blue Whale · 海洋里的巨型哺乳动物</text></svg>`,
+      spider: `<svg viewBox="0 0 360 142" preserveAspectRatio="xMidYMid slice"><rect width="360" height="142" fill="#312e81"/><line x1="180" y1="0" x2="180" y2="56" stroke="#e0e7ff" stroke-width="2" stroke-dasharray="4 4"/><ellipse cx="180" cy="86" rx="22" ry="26" fill="#0f172a" stroke="#a5b4fc" stroke-width="2"/><circle cx="180" cy="58" r="14" fill="#1e293b" stroke="#a5b4fc" stroke-width="2"/><path d="M166 56 L124 34 M166 64 L118 62 M168 74 L120 92 M170 84 L134 114 M194 56 L236 34 M194 64 L242 62 M192 74 L240 92 M190 84 L226 114" stroke="#c7d2fe" stroke-width="3.5" stroke-linecap="round"/><text x="16" y="132" fill="#e0e7ff" font-size="11.5" font-weight="bold">Spiders (8 Legs) vs Insects (6 Legs)</text></svg>`,
+      fire: `<svg viewBox="0 0 360 142" preserveAspectRatio="xMidYMid slice"><rect width="360" height="142" fill="#7c2d12"/><rect x="0" y="96" width="360" height="46" fill="#451a03"/><path d="M110 98 Q126 56 142 98 Q154 70 166 98 Z" fill="#f97316"/><path d="M124 98 Q136 72 148 98 Z" fill="#fde047"/><rect x="234" y="28" width="14" height="72" fill="#78350f"/><circle cx="240" cy="36" r="30" fill="#15803d"/><path d="M278 96 L278 76 M278 84 L268 76 M278 84 L288 76" stroke="#4ade80" stroke-width="4" stroke-linecap="round"/><text x="16" y="130" fill="#ffedd5" font-size="11.5" font-weight="bold">Cultural Burning · 原住民生态火耕科学</text></svg>`
+    };
+
+    // ---------- 10 Brand-New 100% Pure Science Questions for Caroline (Intro -> Find Answer in Text!) ----------
+    // ---------- 10 Brand-New 100% Pure Science Questions for William (Science Text -> Reasoning!) ----------
+    const DATA = {
+      caroline: [
+        {
+          badge: '🦞 Bugs Alive! · 淡水螯虾 Yabby', svg: SVGS.yabby, sfx: 'water', sfxLabel: '🔊 听水管水泡声',
+          intro: '我们在透明水管里看到的澳洲淡水螯虾（Yabby）是住在淡水里的甲壳动物。它一共有 10 条腿，最前面一对变成了大钳子用来抓食物，其余 8 条腿用来爬行。',
+          clue: '遇到危险时，它会猛甩尾巴向后弹射逃跑！',
+          introAfter: '',
+          q: '细心看上面的科学小档案：淡水螯虾遇到危险时会怎么逃跑？',
+          enQuote: 'A freshwater yabby has ten legs and flicks its tail to dart backwards when scared!',
+          opts: ['张开翅膀飞上天空', '猛甩尾巴向后弹射逃跑', '把自己埋进沙漠里', '原地大声唱歌吓跑敌人'],
+          ans: 1,
+          explain: '好细心！答案就在科学小档案最后一句里，淡水螯虾倒退弹射的速度超级快！'
+        },
+        {
+          badge: '🍃 Bugs Alive! · 叶子虫 Mimicry', svg: SVGS.leafbug, sfx: 'forest', sfxLabel: '🔊 听树叶沙沙声',
+          intro: '叶子虫（Leaf Insect）是超级拟态大师，不但身体长得像带叶脉的绿叶子，',
+          clue: '连微风吹过时都会故意左右摇晃，装作树叶在晃动。',
+          introAfter: '而且它的粪便长得像干泥土和植物碎屑，天敌根本发现不了它藏在树上！',
+          q: '根据小档案，微风吹过时叶子虫会做什么动作让自己更像一片真树叶？',
+          enQuote: 'Leaf insects even sway side to side in the breeze just like a real leaf!',
+          opts: ['故意左右摇晃，装作树叶在晃动', '马上变成亮红色', '跳进水里游泳', '卷成一个大圆球滚走'],
+          ans: 0,
+          explain: '眼睛太尖啦！不仅长得像叶子、连动作和粪便都在配合伪装，这就是生物的适应能力（Adaptation）！'
+        },
+        {
+          badge: '🌿 Bugs Alive! · 竹节虫与蜕皮', svg: SVGS.stickbug, sfx: 'bugs', sfxLabel: '🔊 听昆虫细语',
+          intro: '竹节虫和所有昆虫一样，身体外面包着一层硬硬的保护壳，叫做外骨骼（Exoskeleton）。',
+          clue: '因为这层硬壳不会跟着身体一起长大，所以小竹节虫必须一次次脱掉旧壳换新壳，这叫做蜕皮。',
+          introAfter: '',
+          q: '细心找一找：小竹节虫长大时为什么要一次次“蜕皮”？',
+          enQuote: 'Stick bugs moult because their hard exoskeleton cannot grow bigger with them.',
+          opts: ['因为旧壳太脏了想洗澡', '因为外面的硬壳不会跟着身体一起长大，必须脱掉旧壳换更大的新壳', '因为冬天想换厚毛衣', '因为想把旧壳卖掉'],
+          ans: 1,
+          explain: '精准找到答案！就像小朋友长高了穿不下旧鞋一样，外骨骼不会变大，所以昆虫必须蜕皮长大！'
+        },
+        {
+          badge: '🦘 Megafauna · 史前短面袋鼠', svg: SVGS.kangaroo, sfx: 'hop', sfxLabel: '🔊 听巨型袋鼠跳',
+          intro: '几万年前的澳洲生活着许多史前巨型动物（Megafauna），其中最有名的是短面袋鼠。它站起来有 2 米多高，脸又短又扁，',
+          clue: '它的前爪非常长，可以轻松地把高处的树枝拉下来吃树叶。',
+          introAfter: '',
+          q: '从科学小档案里找线索：史前短面袋鼠是怎么吃到高处树叶的？',
+          enQuote: 'The giant short-faced kangaroo used its long front arms to pull down high tree branches.',
+          opts: ['靠长出翅膀飞到树顶', '用很长的前爪把高处的树枝拉下来吃', '只吃掉在泥土里的石头', '请小鸟喂给它吃'],
+          ans: 1,
+          explain: '超级细心！今天的袋鼠大多低头吃草，而史前 2 米高的短面袋鼠居然能拉树枝吃树叶！'
+        },
+        {
+          badge: '🌋 Dynamic Earth · 地球大拼图', svg: SVGS.tectonic, sfx: 'earth', sfxLabel: '🔊 听地壳低鸣',
+          intro: '地球最外层的岩石并不是一整块，而是像碎蛋壳一样分成许多巨大的构造板块（Tectonic Plates）。',
+          clue: '这些板块每年都在极其缓慢地移动，速度大约和人类指甲生长的速度差不多！',
+          introAfter: '当两块板块互相碰撞挤压时，就可能引发地震或顶出高山。',
+          q: '仔细看小档案：地球构造板块每年移动的速度，大约和什么差不多？',
+          enQuote: 'Tectonic plates move very slowly, about as fast as your fingernails grow!',
+          opts: ['和火箭飞行的速度差不多', '和人类指甲生长的速度差不多', '和赛车冲刺的速度差不多', '和闪电的速度差不多'],
+          ans: 1,
+          explain: '太棒了！虽然每年只动几厘米，但几千万年加起来，竟然能把大陆推得漂洋过海、挤出喜马拉雅山！'
+        },
+        {
+          badge: '💎 Dynamic Earth · 荧光发光矿石', svg: SVGS.mineral, sfx: 'crystal', sfxLabel: '🔊 听水晶星音',
+          intro: '有些矿石在普通白光下灰扑扑的，但只要放进暗箱、',
+          clue: '用人类眼睛看不见的紫外线（UV light）一照，它们就会发出明亮的绿色、蓝色或橙色光芒！',
+          introAfter: '这种吸收紫外线后发出彩光的神奇现象，叫做荧光（Fluorescence）。',
+          q: '根据上面的介绍，需要用什么光去照，灰扑扑的荧光矿石才会发亮？',
+          enQuote: 'Fluorescent minerals glow with bright colours under invisible ultraviolet light.',
+          opts: ['人类眼睛看不见的紫外线（UV light）', '普通手电筒的白光', '蜡烛的火光', '月光'],
+          ans: 0,
+          explain: '稳稳拿分！矿石原子吸收了紫外线的能量，又变魔术一样把能量变成彩色可见光放出来！'
+        },
+        {
+          badge: '🌲 Forest Gallery · 雨林水循环', svg: SVGS.forest, sfx: 'forest', sfxLabel: '🔊 听雨林溪水鸟鸣',
+          intro: '博物馆中间的活体森林画廊种着维州高大的山灰桉树。大自然里的水一直在循环：太阳把水变成水蒸气升上天空叫“蒸发”，',
+          clue: '水蒸气在高空变冷变成小水滴聚成云叫“凝结”，',
+          introAfter: '最后小水滴变重落下来滋润森林叫“降水”。',
+          q: '细心找一找：水蒸气在高空“变冷变成小水滴聚成云”，这一步叫什么？',
+          enQuote: 'Evaporation, condensation into clouds, and precipitation keep the rainforest alive.',
+          opts: ['蒸发', '凝结', '结冰', '融化'],
+          ans: 1,
+          explain: '太厉害了！蒸发 → 凝结 → 降水，正好把你在学校学过的水循环和今天逛的活体森林连起来啦！'
+        },
+        {
+          badge: '🐍 Forest Gallery · 迁徙的小溪鳗鱼', svg: SVGS.eel, sfx: 'water', sfxLabel: '🔊 听小溪流水声',
+          intro: '在活体森林画廊清澈的小溪里，住着维多利亚州本土的短鳍鳗鱼。别看它们平时安安静静住在墨尔本的淡水小溪里，',
+          clue: '等它们长大后，会一路游几千公里到温暖的珊瑚海（Coral Sea）去产卵！',
+          introAfter: '',
+          q: '从档案里找到线索：住在墨尔本小溪里的短鳍鳗鱼，长大后会游去哪里产卵？',
+          enQuote: 'Short-finned eels swim thousands of kilometres to the warm Coral Sea to spawn.',
+          opts: ['游到南极冰山下面', '游几千公里到温暖的珊瑚海（Coral Sea）', '留在博物馆的水池里不动', '游到沙漠里'],
+          ans: 1,
+          explain: '抓线索小冠军！小鳗鱼宝宝孵化后，还会顺着洋流一路游回墨尔本的河溪里长大，简直像大自然的超级导航！'
+        },
+        {
+          badge: '🐋 Our Wondrous Planet · 巨型蓝鲸', svg: SVGS.whale, sfx: 'whale', sfxLabel: '🔊 听深海鲸歌',
+          intro: '虽然蓝鲸一辈子住在海里，但它其实不是鱼，而是和人类一样的哺乳动物（Mammal）！',
+          clue: '它没有鱼鳃，必须浮到海面上用肺呼吸空气，',
+          introAfter: '而且蓝鲸宝宝是直接生出来的，靠喝妈妈的乳汁长大。',
+          q: '根据小档案，为什么科学家说蓝鲸是哺乳动物，而不是鱼？',
+          enQuote: 'Blue whales are mammals—they have no gills and must surface to breathe air with lungs.',
+          opts: ['因为它长得比所有鱼都小', '因为它没有鱼鳃，必须浮到海面用肺呼吸空气（而且喝奶长大）', '因为它只生活在淡水小溪里', '因为它身上长满羽毛'],
+          ans: 1,
+          explain: '满分推理！看外表都在海里游，但呼吸方式（肺 vs 鳃）和哺乳特征才决定它是哺乳动物！'
+        },
+        {
+          badge: '🕷️ Bugs Alive! · 昆虫 vs 蜘蛛', svg: SVGS.spider, sfx: 'bugs', sfxLabel: '🔊 听昆虫馆音效',
+          intro: '在昆虫馆里其实住了两类不同的小动物！所有真正的昆虫（Insects）长着 6 条腿、身体分头胸腹三部分；',
+          clue: '而蜘蛛（Spiders）属于蛛形纲，长着 8 条腿、身体只分两部分，而且没有翅膀和触角。',
+          introAfter: '',
+          q: '细心数一数：如果我们在展柜里发现一只长着 8 条腿、没有翅膀的小动物，它属于哪一类？',
+          enQuote: 'Insects always have six legs, while spiders are arachnids with eight legs!',
+          opts: ['真正的昆虫', '蜘蛛（蛛形纲）', '两栖动物', '小型恐龙'],
+          ans: 1,
+          explain: '大满贯通关！下次逛自然馆，数腿就能 1 秒当科学小裁判：6 条腿是昆虫，8 条腿是蜘蛛！'
+        }
+      ],
+      william: [
+        {
+          badge: '🦞 Bugs Alive! · 甲壳动物运动物理', svg: SVGS.yabby, sfx: 'water', sfxLabel: '🔊 听水下音效',
+          intro: '澳洲淡水螯虾（Yabby）属于十足目甲壳动物，有 10 条步足（前一对特化为螯）。',
+          clue: '受惊时，它靠强健的腹部肌肉把宽大的尾扇猛地向前下方一拍，将水流向前推开，身体便瞬间向后弹射逃离。',
+          introAfter: '',
+          q: '结合这段描述，淡水螯虾“向前拍水、身体向后弹射”体现的是哪一条经典物理规律？',
+          enQuote: 'Pushing water forwards propels the crayfish backwards—a textbook action-reaction force!',
+          opts: ['热胀冷缩定律', '作用力与反作用力（牛顿第三定律）', '电磁感应定律', '光的折射定律'],
+          ans: 1,
+          explain: '非常漂亮！尾扇给水一个向前的推力，水就给螯虾一个大小相等、方向相反的向后反推力！'
+        },
+        {
+          badge: '🍃 Bugs Alive! · 保护色 vs 拟态区分', svg: SVGS.leafbug, sfx: 'forest', sfxLabel: '🔊 听雨林环境音',
+          intro: '生物学常区分两个相近概念：保护色（Camouflage）指用颜色花纹融入环境背景；',
+          clue: '而拟态（Mimicry）更进一步——连身体外形、动作（如遇风摇晃）甚至排泄物形状都模仿成树叶、枯枝或碎屑。',
+          introAfter: '',
+          q: '根据材料，叶子虫“微风吹过时故意左右摇晃、连粪便都像碎屑”最精准地体现了什么？',
+          enQuote: 'Camouflage blends colours with the background, while mimicry copies both shape and behaviour.',
+          opts: ['单纯的保护色，和行为无关', '高阶的形态与行为拟态（Mimicry）', '纯粹的偶然巧合', '化学发光现象'],
+          ans: 1,
+          explain: '精准区分！从颜色、形态到行为的全方位欺骗，是自然选择历经漫长演化的杰作。'
+        },
+        {
+          badge: '🦘 Megafauna · 解剖结构推食性', svg: SVGS.kangaroo, sfx: 'hop', sfxLabel: '🔊 听史前足音',
+          intro: '澳洲史前巨型短面袋鼠（Procoptodon）站高超 2 米、体重超 200 公斤。化石显示它不仅前爪极长可以拉下高处树枝，',
+          clue: '而且它的头骨很短、下颌骨异常粗厚、臼齿宽大带硬脊，咬合力远大于现代食草袋鼠。',
+          introAfter: '',
+          q: '古生物学家根据这种“短脸＋粗厚下颌＋强力臼齿”的解剖证据，最合理地推断出它主要吃什么？',
+          enQuote: 'A short, deep skull and heavy molars reveal a powerful bite suited to tough shrubs and leaves.',
+          opts: ['只能喝柔软的花蜜', '能咬断坚韧的灌木枝叶与硬质植物（高纤维灌木食性）', '主要潜入深海捕食蓝鲸', '只吃细软的浮游藻类'],
+          ans: 1,
+          explain: '标准古生物推理！形态决定功能（Structure reflects function），短颌骨能增大杠杆力矩、提高咬合力。'
+        },
+        {
+          badge: '🌋 Dynamic Earth · 板块边界与地震', svg: SVGS.tectonic, sfx: 'earth', sfxLabel: '🔊 听地质震动',
+          intro: '地球岩石圈分裂为多个构造板块，每年移动约几厘米。',
+          clue: '板块交界处岩石相互挤压、错动，长期积蓄巨大弹性应变能；当岩石承受不住突然断裂释放能量时，就发生地震。',
+          introAfter: '',
+          q: '由此推理：为什么澳大利亚大陆中部地震极少，而邻国新西兰和日本却地震频发？',
+          enQuote: 'Australia sits near the middle of a tectonic plate, whereas New Zealand and Japan lie right on active plate boundaries.',
+          opts: ['因为澳大利亚没有岩石', '澳大利亚位于板块内部较稳定，而新西兰和日本正处在活跃的板块交界带上', '因为新西兰的海水比较咸', '因为地震只发生在北半球'],
+          ans: 1,
+          explain: '满分迁移！完美衔接你六年级学过的 Earthquake Explorers 地震数据单元！'
+        },
+        {
+          badge: '💎 Dynamic Earth · 荧光发光的能量转换', svg: SVGS.mineral, sfx: 'crystal', sfxLabel: '🔊 听水晶共鸣',
+          intro: '在动态地球展区，某些矿物在暗箱中受到高能、不可见的紫外线（UV）照射时会发出炫目的绿光或蓝光。',
+          clue: '其微观机制是：矿物原子先吸收高能紫外光，损失一小部分热能后，再释放出能量略低的可见彩色光。',
+          introAfter: '',
+          q: '如果把暗箱里的紫外线灯突然关掉，这类“纯荧光（Fluorescence）”矿物通常会怎样？',
+          enQuote: 'True fluorescence stops almost instantly the moment the UV energy source is switched off.',
+          opts: ['立刻停止发光，变回原本灰扑扑的颜色（因为没有持续的能量输入）', '永远自己发光一百年', '瞬间融化成岩浆', '变成一块普通木头'],
+          ans: 0,
+          explain: '物理直觉极赞！荧光需要持续激发，关灯即灭；而关灯后还能亮一阵子的才叫“磷光（Phosphorescence）”！'
+        },
+        {
+          badge: '🪨 Dynamic Earth × 三角龙 · 岩石分类推理', svg: SVGS.tectonic, sfx: 'earth', sfxLabel: '🔊 听地质回声',
+          intro: '地质学把岩石分为三大类：岩浆冷却形成的火成岩（Igneous）、泥沙逐层沉积压实形成的沉积岩（Sedimentary），以及高温高压改造形成的变质岩（Metamorphic）。',
+          clue: '因为高温岩浆和剧烈变质都会摧毁生物遗体，绝大多数化石与皮肤压痕只能保存在温和压实的沉积岩中。',
+          introAfter: '',
+          q: '把两个展厅连起来推理：保存了 Horridus 三角龙左手小指皮肤指纹的岩石，最可能是哪一类？',
+          enQuote: 'Fossils and delicate skin impressions almost always form in sedimentary rock.',
+          opts: ['火山喷发冷却的火成岩', '由古代软泥逐层压实形成的沉积岩（Sedimentary rock）', '地底极高温挤压成的变质岩', '纯铁陨石'],
+          ans: 1,
+          explain: '跨展厅神串联！Horridus 展板说的“pressed into still-soft mud... in sediment”正是沉积岩（Sedimentary rock）！'
+        },
+        {
+          badge: '🌲 Forest Gallery · 山灰桉树的演化适应', svg: SVGS.forest, sfx: 'forest', sfxLabel: '🔊 听森林风声',
+          intro: '维多利亚州的山灰桉树（Mountain Ash）可长到近百米高。它们在澳洲干燥多火的气候里演化出奇特的繁殖策略：',
+          clue: '种子藏在树冠耐火的木质果壳里，只有经历林火高温烘烤裂开后，种子才大量落到阳光充足、富含草木灰养分的地面集中发芽。',
+          introAfter: '',
+          q: '如果某个林区连续两百年完全没有任何林火，或者林火过于频繁把还没结果的小树全烧光，会发生什么？',
+          enQuote: 'Mountain Ash forests rely on rare fires at the right interval—too frequent fires wipe out young trees before they set seed.',
+          opts: ['无论火多频繁，山灰桉树都完全不受影响', '火灾过于频繁会在幼树尚未结出种子前将其毁灭，导致森林难以自然更新', '山灰桉树会变成海底珊瑚', '草木灰会毒死所有种子'],
+          ans: 1,
+          explain: '生态思维极强！这正是为什么维州生态学家特别警惕气候变暖导致的“过密频发山火”。'
+        },
+        {
+          badge: '🔥 First Peoples · 文化火耕生态科学', svg: SVGS.fire, sfx: 'forest', sfxLabel: '🔊 听自然回响',
+          intro: '在 First Peoples 展馆，可以看到澳洲原住民数万年来管理土地的智慧——文化火耕（Cultural Burning）。',
+          clue: '他们在凉爽湿润的季节分片进行低温慢烧，清掉地面厚厚的干枯落叶，却不伤及高处树冠和土壤深层生物。',
+          introAfter: '',
+          q: '从现代林火科学看，这种“季节性低温慢烧”最核心的生态防灾原理是什么？',
+          enQuote: 'Cool, patchy cultural burns reduce dry fuel loads so catastrophic summer bushfires are far less likely.',
+          opts: ['提前可控地减少地表干枯燃料堆积，大幅降低夏季失控烈性山火的风险', '把森林里所有大树全部烧光盖高楼', '提高夏季最高气温', '只是为了晚上照明'],
+          ans: 0,
+          explain: '硬核科学洞察！减少可燃物载荷（Fuel load）＋保留斑块状栖息地让小动物逃生，今天已被澳洲消防科学广泛借鉴！'
+        },
+        {
+          badge: '🐋 Our Wondrous Planet · 为什么蓝鲸比恐龙大？', svg: SVGS.whale, sfx: 'whale', sfxLabel: '🔊 听深海蓝鲸歌',
+          intro: '体重超过 100 吨的蓝鲸，比陆地上曾经存在过的任何恐龙都要重得多。',
+          clue: '在陆地上，动物必须靠四肢骨骼对抗全部重力，体重一旦过大骨骼就会不堪重负；而在海洋里，海水的浮力能均匀托起庞大的身躯。',
+          introAfter: '',
+          q: '根据这段生物物理原理，如果把一头成年蓝鲸搬到陆地沙滩上（即使保持皮肤湿润），它最致命的危险是什么？',
+          enQuote: 'Without ocean buoyancy, a blue whale’s own colossal weight would crush its lungs and internal organs.',
+          opts: ['失去海水浮力支撑，自身巨大重量会压垮胸腔和内脏导致窒息', '它会立刻长出四条腿跑进森林', '它会因为太轻而被风吹走', '它完全不受重力影响'],
+          ans: 0,
+          explain: '物理学与生物学完美结合！这就是为什么搁浅的巨型鲸鱼极难存活——重力在陆地上是无情的限制。'
+        },
+        {
+          badge: '🕷️ Bugs Alive! · 外骨骼的利弊权衡', svg: SVGS.spider, sfx: 'bugs', sfxLabel: '🔊 听昆虫馆音效',
+          intro: '昆虫和蜘蛛都依靠体表坚硬的外骨骼（Exoskeleton）保护自己并防止水分蒸发。',
+          clue: '但外骨骼有两个明显代价：一是体型越大，支撑身体所需的外壳重量增长过快；二是每次蜕皮后的短时间内新壳柔软，极易遭到天敌捕食。',
+          introAfter: '',
+          q: '综合以上科学限制，这最能解释自然界里的哪一个现象？',
+          enQuote: 'The weight scaling of an exoskeleton and vulnerability during moulting explain why modern land insects stay relatively small.',
+          opts: ['为什么今天的陆地昆虫无法长得像大象或三角龙一样庞大', '为什么所有昆虫都生活在北极', '为什么蜘蛛有 6 条腿', '为什么昆虫不需要呼吸氧气'],
+          ans: 0,
+          explain: '全套 10 题科学通关！“尺度效应（Scaling）＋ 生存权衡（Trade-off）”正是高阶理科思维的精髓！'
+        }
+      ]
+    };
+
+    // ---------- LocalStorage Persistence (Keeps Progress on iPad/Phone!) ----------
+    const STORE_KEY = 'melbourne_museum_science_v3_progress';
+    let state = { kid: 'caroline', idx: { caroline: 0, william: 0 }, answers: { caroline: {}, william: {} } };
+    try {
+      const saved = localStorage.getItem(STORE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && parsed.answers) state = parsed;
+      }
+    } catch (e) {}
+
+    function saveState() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function scoreOf(kid) {
+      let s = 0;
+      DATA[kid].forEach((it, i) => { if (state.answers[kid][i] === it.ans) s += 10; });
+      return s;
+    }
+    function doneCount(kid) { return Object.keys(state.answers[kid]).length; }
+
+    function buildIntroText(item) { return item.intro + item.clue + item.introAfter; }
+    function readIntroOnly() { speakSync(buildIntroText(DATA[state.kid][state.idx[state.kid]]), 'zh-CN'); }
+    function readFullQuestion() {
+      const kid = state.kid, i = state.idx[kid], item = DATA[kid][i];
+      const letters = ['A', 'B', 'C', 'D'];
+      const optParts = item.opts.map((o, idx) => `选项 ${letters[idx]}：${o}`).join('。');
+      speakSync(`第 ${i + 1} 题，先听科学小档案：${buildIntroText(item)}。下面请听题：${item.q} ${optParts}。`, 'zh-CN');
+    }
+    function readEnglish() { speakSync(DATA[state.kid][state.idx[state.kid]].enQuote, 'en-AU'); }
+
+    function switchKid(kid) {
+      state.kid = kid;
+      saveState();
+      document.getElementById('btnC').className = 'kid-btn' + (kid === 'caroline' ? ' active-c' : '');
+      document.getElementById('btnW').className = 'kid-btn' + (kid === 'william' ? ' active-w' : '');
+      document.getElementById('summaryCard').classList.remove('show');
+      document.getElementById('quizCard').style.display = 'block';
+      render();
+      if (autoVoice) readFullQuestion(); else stopSpeak();
+    }
+
+    function switchOtherKid() { switchKid(state.kid === 'caroline' ? 'william' : 'caroline'); }
+
+    function resetCurrentKid() {
+      const kid = state.kid;
+      state.idx[kid] = 0;
+      state.answers[kid] = {};
+      saveState();
+      document.getElementById('summaryCard').classList.remove('show');
+      document.getElementById('quizCard').style.display = 'block';
+      render();
+      if (autoVoice) readFullQuestion();
+    }
+
+    function render() {
+      const kid = state.kid, isW = kid === 'william', list = DATA[kid], i = state.idx[kid], item = list[i], picked = state.answers[kid][i];
+      document.getElementById('btnC').className = 'kid-btn' + (kid === 'caroline' ? ' active-c' : '');
+      document.getElementById('btnW').className = 'kid-btn' + (kid === 'william' ? ' active-w' : '');
+
+      document.getElementById('progressText').textContent = `已答 ${doneCount(kid)} / ${list.length} 题`;
+      document.getElementById('scorePill').textContent = `⭐ ${scoreOf(kid)} / ${list.length * 10} 分`;
+
+      const dots = document.getElementById('dots'); dots.innerHTML = '';
+      list.forEach((q, idx) => {
+        const d = document.createElement('span');
+        let cls = 'dot';
+        const ans = state.answers[kid][idx];
+        if (idx === i) cls += isW ? ' cur-w' : ' cur';
+        else if (ans !== undefined) cls += (ans === q.ans ? ' ok' : ' bad');
+        d.className = cls;
+        d.textContent = idx + 1;
+        d.onclick = () => { state.idx[kid] = idx; saveState(); render(); if (autoVoice) readFullQuestion(); else stopSpeak(); };
+        dots.appendChild(d);
+      });
+
+      document.getElementById('stageBadge').textContent = item.badge;
+      document.getElementById('svgBox').innerHTML = item.svg;
+      document.getElementById('sfxBtn').textContent = item.sfxLabel;
+
+      const introCard = document.getElementById('introCard');
+      introCard.className = 'intro-card' + (isW ? ' w-mode' : '');
+      document.getElementById('introLabel').textContent = isW
+        ? '📖 第一步：阅读科学背景材料'
+        : '📖 第一步：先细心读这段科学小档案（答案就藏在里面！）';
+
+      const introBody = document.getElementById('introBody');
+      if (picked !== undefined) {
+        introBody.innerHTML = `${item.intro}<span class="clue-mark">${item.clue}</span>${item.introAfter}`;
+      } else {
+        introBody.textContent = buildIntroText(item);
+      }
+
+      document.getElementById('qTag').textContent = isW ? '🔬 第二步：科学推理挑战' : '🔎 第二步：细心侦探来答题';
+      document.getElementById('qTitle').textContent = `第 ${i + 1} 题：${item.q}`;
+
+      const optsBox = document.getElementById('optsBox'); optsBox.innerHTML = '';
+      item.opts.forEach((text, oi) => {
+        const b = document.createElement('button');
+        b.className = 'opt';
+        b.textContent = `${String.fromCharCode(65 + oi)}. ${text}`;
+        if (picked !== undefined) {
+          if (oi === item.ans) b.classList.add('right');
+          else if (oi === picked) b.classList.add('wrong');
+        }
+        b.onclick = () => {
+          if (state.answers[kid][i] !== undefined) return;
+          state.answers[kid][i] = oi;
+          saveState();
+          const isOk = oi === item.ans;
+          playSfx(isOk ? 'win' : 'oops');
+          render();
+          if (autoVoice) {
+            const p = isOk ? '好细心，答对啦！' : `差一点点，正确答案是 ${String.fromCharCode(65 + item.ans)}。`;
+            speakSync(p + item.explain + ' 线索就在这里：' + item.clue, 'zh-CN');
+          }
+        };
+        optsBox.appendChild(b);
+      });
+
+      const fb = document.getElementById('feedbackBox');
+      if (picked !== undefined) {
+        const ok = picked === item.ans;
+        fb.className = `feedback show ${ok ? 'ok' : 'bad'}`;
+        fb.innerHTML = `<div><strong>${ok ? '🎉 好细心！答对 +10 分！' : '💡 差一点点！正确答案是 ' + String.fromCharCode(65 + item.ans) + '：'}</strong>${item.explain}</div><div class="clue-box">🔎 上文答案线索（已标黄）：${item.clue}</div>`;
+      } else {
+        fb.className = 'feedback';
+        fb.innerHTML = '';
+      }
+
+      document.getElementById('prevBtn').style.visibility = i === 0 ? 'hidden' : 'visible';
+      const nextBtn = document.getElementById('nextBtn');
+      nextBtn.className = 'nav-btn next' + (isW ? ' w-mode' : '');
+      nextBtn.textContent = i === list.length - 1 ? '🏆 看科学成绩单' : '下一题 →';
+    }
+
+    function move(delta) {
+      const kid = state.kid, list = DATA[kid], next = state.idx[kid] + delta;
+      if (next < 0) return;
+      if (next >= list.length) { showSummary(); return; }
+      state.idx[kid] = next;
+      saveState();
+      render();
+      if (autoVoice) readFullQuestion(); else stopSpeak();
+    }
+
+    function buildReportText() {
+      const lines = ['【墨尔本博物馆 · 纯科学导读版 v3 成绩单】'];
+      ['caroline', 'william'].forEach(k => {
+        const name = k === 'caroline' ? 'Caroline' : 'William';
+        const done = doneCount(k), total = DATA[k].length, sc = scoreOf(k);
+        const wrong = [];
+        DATA[k].forEach((it, idx) => {
+          if (state.answers[k][idx] !== undefined && state.answers[k][idx] !== it.ans) {
+            wrong.push(`第${idx + 1}题(${it.badge.split('·')[1]?.trim() || it.badge})`);
+          }
+        });
+        lines.push(`- ${name}：已完成 ${done}/${total} 题，得分 ${sc}/${total * 10} 分` + (wrong.length ? `；错题：${wrong.join('、')}` : (done === total ? '；全对！' : '')));
+      });
+      return lines.join('\n');
+    }
+
+    function showSummary() {
+      const kid = state.kid, sc = scoreOf(kid), done = doneCount(kid), name = kid === 'caroline' ? 'Caroline' : 'William';
+      playSfx('win');
+      document.getElementById('quizCard').style.display = 'none';
+      document.getElementById('summaryCard').classList.add('show');
+      document.getElementById('sumEmoji').textContent = sc >= 80 ? '🏆' : '🌟';
+      document.getElementById('sumTitle').textContent = `${name} 完成 ${done}/10 题，拿到 ${sc}/100 分！`;
+      document.getElementById('sumText').textContent = kid === 'caroline'
+        ? '超级细心的科学小侦探！先读介绍再找线索的方法你已经完全掌握啦！'
+        : '硬核科学推理通关！从生物、物理、地质到生态保护全都打通啦！';
+      document.getElementById('reportBox').textContent = buildReportText();
+      const sw = document.getElementById('switchOtherBtn');
+      sw.textContent = kid === 'caroline' ? '轮到 👦 William 挑战 →' : '轮到 👧 Caroline 寻宝 →';
+      sw.className = 'nav-btn next' + (kid === 'caroline' ? ' w-mode' : '');
+      if (autoVoice) speakSync(`太棒啦！${name} 拿到 ${sc} 分！`, 'zh-CN');
+    }
+
+    function copyReport(isQuick) {
+      const text = buildReportText();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          alert(isQuick ? '✅ 已复制当前进度成绩单，可以直接粘贴发给妈妈或 AI！\n\n' + text : '✅ 成绩单已复制到剪贴板，快粘贴发给妈妈或 AI 吧！');
+        }).catch(() => { prompt('请全选复制成绩单：', text); });
+      } else {
+        prompt('请全选复制成绩单：', text);
+      }
+    }
+
+    function triggerSfx() { playSfx(DATA[state.kid][state.idx[state.kid]].sfx); }
+    render();
+  </script>
+</body>
+</html>
