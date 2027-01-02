@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="科学探险" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>🔬 科学探险总大厅 · Caroline & William</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --blue: #0369a1;
+      --indigo: #4338ca;
+      --indigo-soft: #e0e7ff;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 14px 14px 44px;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    .hero {
+      background: linear-gradient(135deg, #0f766e 0%, #0369a1 55%, #4338ca 100%);
+      color: #fff;
+      border-radius: 22px;
+      padding: 20px 18px 18px;
+      box-shadow: 0 12px 28px rgba(3, 105, 161, 0.22);
+      margin-bottom: 16px;
+    }
+    .hero-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .hero h1 { margin: 0 0 6px; font-size: 22px; letter-spacing: -0.01em; }
+    .hero p { margin: 0; font-size: 13px; opacity: 0.94; }
+    .pill-perm {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 4px 11px;
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+    }
+
+    .sec-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--muted);
+      margin: 18px 4px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ep-card {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .ep-card:active { transform: scale(0.985); }
+    .ep-card.latest {
+      border-color: #0ea5e9;
+      box-shadow: 0 8px 22px rgba(14, 165, 233, 0.14);
+    }
+    .ep-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .tag {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .tag.new { background: #e0f2fe; color: #0369a1; }
+    .tag.archive { background: #f1f5f9; color: #475569; }
+    .ep-date { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .ep-title { font-size: 17.5px; font-weight: 800; margin: 0 0 6px; color: #0f172a; }
+    .ep-desc { font-size: 13.5px; color: #475569; margin: 0 0 12px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .chip {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      color: #334155;
+    }
+    .progress-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .p-c { color: var(--teal); }
+    .p-w { color: var(--indigo); }
+    .cta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .go-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 10px 16px;
+      border-radius: 12px;
+      flex: 1;
+    }
+    .ep-card.archive-card .go-btn { background: var(--teal); }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .quick-link {
+      display: block;
+      text-decoration: none;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 12px;
+      color: var(--text);
+      text-align: center;
+    }
+    .quick-link strong { display: block; font-size: 14.5px; margin-bottom: 2px; }
+    .quick-link span { font-size: 12px; color: var(--muted); }
+
+    .refresh-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .footer-tip {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="hero-top">
+        <div>
+          <h1>🔬 科学探险总大厅</h1>
+          <p>Caroline &amp; William 专属有声科学闯关合集 · 每次更新新题都会直接出现在最上面！</p>
+        </div>
+      </div>
+      <span class="pill-perm">⭐ 永久固定入口 · 添加一次到 iPad / 手机桌面即可一直使用</span>
+    </div>
+
+    <div class="sec-title">
+      <span>🆕 最新科学闯关</span>
+      <button class="refresh-btn" onclick="location.reload()">↻ 刷新查看最新题</button>
+    </div>
+
+    <!-- Episode 2: v3 Pure Science Guided Reading -->
+    <a class="ep-card latest" href="./museum-science-v3.html">
+      <div class="ep-head">
+        <span class="tag new">🆕 最新第 2 辑 · 100% 纯科学导读寻宝</span>
+        <span class="ep-date">2027-01-01</span>
+      </div>
+      <h2 class="ep-title">🦞 墨尔本博物馆 · 纯科学导读寻宝版（v3）</h2>
+      <p class="ep-desc">
+        <strong>👧 Caroline 版（10 题）</strong>：先读/听「科学小档案」，细心从上文找答案线索，答完亮黄标出原句！<br />
+        <strong>👦 William 版（10 题）</strong>：阅读科学背景材料，进行物理、地质、生物演化与生态推理挑战！
+      </p>
+      <div class="chips">
+        <span class="chip">🦞 淡水螯虾 Yabby</span>
+        <span class="chip">🍃 叶子虫拟态</span>
+        <span class="chip">🦘 短面袋鼠</span>
+        <span class="chip">🌋 板块与荧光矿石</span>
+        <span class="chip">🌲 雨林水循环与鳗鱼</span>
+        <span class="chip">🐋 蓝鲸与蜘蛛</span>
+      </div>
+      <div class="progress-strip" id="v3Progress">
+        <span class="p-c">👧 Caroline：等待开始</span>
+        <span>｜</span>
+        <span class="p-w">👦 William：等待开始</span>
+      </div>
+      <div class="cta-row">
+        <span class="go-btn">🚀 进入第 2 辑纯科学闯关 →</span>
+      </div>
+    </a>
+
+    <div class="sec-title">
+      <span>📚 往期科学合集（随时复习）</span>
+    </div>
+
+    <!-- Episode 1: v2 12+4 Progressive Review -->
+    <a class="ep-card archive-card" href="./museum-v2.html">
+      <div class="ep-head">
+        <span class="tag archive">📚 第 1 辑 · 12+4 渐进记忆回顾</span>
+        <span class="ep-date">2026-12-30</span>
+      </div>
+      <h2 class="ep-title">🦕 墨尔本博物馆 · 科学记忆闯关版（v2）</h2>
+      <p class="ep-desc">
+        三大渐进关卡（热身 → 探秘 → 换角度回顾）+ 4 道隐藏加试题 + 科学记忆金句总表连续朗读！
+      </p>
+      <div class="chips">
+        <span class="chip">🦕 三角龙 Horridus</span>
+        <span class="chip">🌱 土壤四大工程师</span>
+        <span class="chip">🐝 条纹与环纹蚓螈</span>
+        <span class="chip">📻 电木绝缘与缆车</span>
+        <span class="chip">🐎 Phar Lap 实证</span>
+        <span class="chip">🏛️ Little Lon 考古</span>
+      </div>
+      <div class="cta-row">
+        <span class="go-btn">🔁 打开第 1 辑复习巩固 →</span>
+      </div>
+    </a>
+
+    <div class="sec-title">
+      <span>🇬🇧 英语教练主站直达</span>
+    </div>
+
+    <div class="quick-grid">
+      <a class="quick-link" href="./">
+        <strong>👧 Caroline 英语教练</strong>
+        <span>返回英语互动语音主站</span>
+      </a>
+      <a class="quick-link" href="../william-english-coach/">
+        <strong>👦 William 英语教练</strong>
+        <span>前往 Year 7 英语互动主站</span>
+      </a>
+    </div>
+
+    <div class="footer-tip">
+      💡 <strong>使用贴士</strong>：在 Safari 点「分享 → 添加到主屏幕」保存本页后，以后每次出新科学题，点开桌面上的「科学探险」图标再点右上角「刷新」就能立刻看到最新一辑，不用再重复添加快捷方式啦！
+    </div>
+  </div>
+
+  <script>
+    // Read v3 local progress automatically from same-origin localStorage
+    (function showV3Progress() {
+      const box = document.getElementById('v3Progress');
+      try {
+        const raw = localStorage.getItem('melbourne_museum_science_v3_progress');
+        if (!raw) return;
+        const st = JSON.parse(raw);
+        if (!st || !st.answers) return;
+        const cAns = st.answers.caroline || {};
+        const wAns = st.answers.william || {};
+        const cKeys = Object.keys(cAns).length;
+        const wKeys = Object.keys(wAns).length;
+        const cCorrectKey = [1, 0, 1, 1, 1, 0, 1, 1, 1, 1];
+        const wCorrectKey = [1, 1, 1, 1, 0, 1, 1, 0, 0, 0];
+        let cScore = 0, wScore = 0;
+        for (let i = 0; i < 10; i++) {
+          if (cAns[i] === cCorrectKey[i]) cScore += 10;
+          if (wAns[i] === wCorrectKey[i]) wScore += 10;
+        }
+        const cTxt = cKeys > 0 ? `👧 Caroline：已做 ${cKeys}/10 题（${cScore}分）` : '👧 Caroline：还没开始';
+        const wTxt = wKeys > 0 ? `👦 William：已做 ${wKeys}/10 题（${wScore}分）` : '👦 William：还没开始';
+        box.innerHTML = `<span class="p-c">${cTxt}</span><span>｜</span><span class="p-w">${wTxt}</span>`;
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>
